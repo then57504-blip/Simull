@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MóvilVM — Galaxy S25 Ultra (One UI 7)</title>
+<style>
+  :root{
+    --bg:#080c14; --surf:#111827; --surf2:#1a2334; --surf3:#243047;
+    --line:#2f3d57; --fg:#f1f5f9; --muted:#94a3b8;
+    --cyan:#22d3ee; --blue:#3b82f6; --green:#34d399; --amber:#f59e0b;
+    --rose:#fb7185; --coral:#f43f5e; --gold:#e5c07b;
+    --glass:rgba(10,16,29,.72); --glass-strong:rgba(9,13,24,.92);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+    --bezel-outer:#1c2026; --bezel-line:#6b7280; --bezel-hi:#a3adbd;
+  }
+  body.light{
+    --bg:#f3f6fb; --surf:#ffffff; --surf2:#e9eef6; --surf3:#dce4f0;
+    --line:#c5d0e0; --fg:#0f172a; --muted:#475569;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:var(--sans);background:radial-gradient(circle at 50% 0%,#162035,#070b12 72%);color:var(--fg);}
+  button,input,textarea,select{font-family:inherit;color:inherit;}
+  button{cursor:pointer;border:none;background:none;}
+  .hidden{display:none!important;}
+  .host-shell{height:100%;width:100%;display:flex;align-items:center;justify-content:center;padding:8px;}
+  .host-shell.fullscreen{padding:0;}
+  .chassis{display:flex;align-items:center;gap:2px;height:100%;max-height:890px;}
+  .host-shell.fullscreen .chassis{max-height:none;width:100%;justify-content:center;}
+  .phone-frame{
+    width:min(410px,95vw);height:100%;
+    border-radius:20px;padding:3px;
+    background:linear-gradient(145deg,var(--bezel-hi),var(--bezel-line) 45%,var(--bezel-outer));
+    box-shadow:0 28px 70px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.12);
+    position:relative;display:flex;flex-direction:column;
+  }
+  .host-shell.fullscreen .phone-frame{width:min(540px,100vw);border-radius:0;padding:0;background:var(--bg);box-shadow:none;}
+  .side-keys{display:flex;flex-direction:column;gap:9px;padding-left:2px;}
+  .host-shell.fullscreen .side-keys{display:none;}
+  .s-key{width:4px;border-radius:2px;background:#4b5563;cursor:pointer;transition:.15s;}
+  .s-key:hover{background:#94a3b8;}
+  .s-vol{height:56px;}.s-pwr{height:36px;}.s-pen{height:28px;margin-top:14px;background:var(--gold);width:5px;}
+  .viewport{
+    flex:1;width:100%;height:100%;border-radius:17px;overflow:hidden;
+    background:var(--bg);position:relative;display:flex;flex-direction:column;
+  }
+  .host-shell.fullscreen .viewport{border-radius:0;}
+  .punch-hole{
+    position:absolute;top:7px;left:50%;transform:translateX(-50%);
+    width:10px;height:10px;border-radius:50%;background:#040609;
+    border:1px solid rgba(156,163,175,.35);z-index:60;pointer-events:none;
+  }
+  .host-shell.fullscreen .punch-hole{display:none;}
+
+  /* Wallpapers */
+  .wp-s25{
+    background:
+      radial-gradient(ellipse 75% 42% at 62% 38%, rgba(160,196,255,.45), transparent 65%),
+      radial-gradient(ellipse 55% 60% at 28% 58%, rgba(99,130,190,.35), transparent 68%),
+      conic-gradient(from 210deg at 52% 48%, #04060d 0deg, #1b2a44 75deg, #cbd5e1 112deg, #1d2c4a 152deg, #060911 230deg, #334155 288deg, #04060d 360deg);
+  }
+  .wp-aurora{
+    background:
+      radial-gradient(circle at 22% 30%, rgba(34,211,238,.5), transparent 52%),
+      radial-gradient(circle at 78% 65%, rgba(139,92,246,.48), transparent 56%),
+      linear-gradient(160deg,#040a16,#0d1b2a 55%,#140b2d);
+  }
+  .wp-dune{
+    background:
+      radial-gradient(circle at 68% 35%, rgba(229,192,123,.48), transparent 55%),
+      linear-gradient(165deg,#0f1117,#2b2a29 48%,#52493d 76%,#0a0c10);
+  }
+  .wp-prism{
+    background:
+      radial-gradient(circle at 30% 25%, rgba(244,63,94,.42), transparent 50%),
+      radial-gradient(circle at 75% 45%, rgba(59,130,246,.52), transparent 54%),
+      radial-gradient(circle at 50% 80%, rgba(16,185,129,.35), transparent 52%),
+      #090d16;
+  }
+
+  /* Status & Nav Bars */
+  .status-bar{
+    height:34px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;
+    font-size:12px;font-weight:600;z-index:20;flex-shrink:0;cursor:pointer;
+    background:var(--surf);color:var(--fg);user-select:none;
+  }
+  .status-bar.on-wp{background:rgba(0,0,0,.22);color:#fff;}
+  .status-left,.status-right{display:flex;align-items:center;gap:6px;}
+  .vm-chip{
+    font-size:9px;font-family:var(--mono);padding:2px 6px;border-radius:10px;
+    background:rgba(255,255,255,.16);display:flex;align-items:center;gap:4px;
+  }
+  .dot-live{width:5px;height:5px;border-radius:50%;background:var(--green);}
+  .nav-bar{
+    height:46px;display:flex;align-items:center;justify-content:space-evenly;
+    flex-shrink:0;z-index:20;background:var(--surf);color:var(--muted);
+  }
+  .nav-bar.on-wp{background:rgba(0,0,0,.22);color:rgba(255,255,255,.9);}
+  .nav-btn{width:56px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:16px;}
+  .nav-btn:hover{background:rgba(128,128,128,.16);}
+  .nav-recents{display:flex;gap:3px;}
+  .nav-recents i{display:block;width:2px;height:14px;border-radius:1px;background:currentColor;}
+  .nav-home{width:15px;height:15px;border:2px solid currentColor;border-radius:5px;}
+  .screen-area{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;}
+
+  /* Boot */
+  .boot-screen{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:#050810;color:#fff;padding:28px;gap:14px;text-align:center;
+  }
+  .boot-logo{width:68px;height:68px;border-radius:20px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#0ea5e9,#1e293b);font-size:28px;font-weight:800;
+    border:1px solid rgba(255,255,255,.22);box-shadow:0 0 36px rgba(34,211,238,.25);}
+  .boot-bar{width:100%;max-width:260px;height:5px;border-radius:3px;background:#1e293b;overflow:hidden;}
+  .boot-fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .25s;}
+  .boot-logs{width:100%;max-width:300px;height:110px;overflow:auto;text-align:left;font-family:var(--mono);font-size:11px;color:var(--green);line-height:1.5;}
+
+  /* Lock Screen */
+  .lock-screen{flex:1;display:flex;flex-direction:column;align-items:center;padding:22px 18px 16px;color:#fff;position:relative;}
+  .lock-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.15),rgba(0,0,0,.72));pointer-events:none;}
+  .lock-body{position:relative;z-index:2;width:100%;flex:1;display:flex;flex-direction:column;align-items:center;}
+  .lock-date{margin-top:24px;font-size:14px;font-weight:500;text-shadow:0 2px 8px rgba(0,0,0,.6);}
+  .lock-time{font-size:70px;font-weight:700;letter-spacing:-3px;line-height:1.05;text-shadow:0 4px 16px rgba(0,0,0,.65);}
+  .lock-notifs{width:100%;margin-top:18px;display:flex;flex-direction:column;gap:8px;}
+  .lock-notif{background:rgba(0,0,0,.44);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:11px 14px;font-size:12px;cursor:pointer;}
+  .lock-notif b{display:block;font-size:12.5px;margin-bottom:2px;}
+  .lock-bottom{margin-top:auto;width:100%;display:flex;align-items:center;gap:10px;padding-bottom:6px;}
+  .round-btn{width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:18px;display:grid;place-items:center;flex-shrink:0;}
+  .now-bar{
+    flex:1;height:52px;border-radius:28px;background:rgba(0,0,0,.58);
+    border:1px solid rgba(255,255,255,.26);color:#fff;
+    display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;font-size:12.5px;font-weight:600;
+  }
+  .now-bar small{display:block;font-size:10px;font-weight:400;opacity:.72;}
+  .pin-pad{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:14px;}
+  .pin-dots{display:flex;gap:14px;}
+  .pin-dot{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.25);}
+  .pin-dot.on{background:var(--cyan);}
+  .pin-dot.err{background:var(--rose);}
+  .pin-grid{display:grid;grid-template-columns:repeat(3,62px);gap:12px;}
+  .pin-key{height:62px;border-radius:50%;background:rgba(10,16,29,.72);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:22px;font-weight:600;}
+
+  /* Home Screen */
+  .home-screen{flex:1;display:flex;flex-direction:column;position:relative;overflow:hidden;}
+  .home-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 42%,rgba(0,0,0,.58));pointer-events:none;}
+  .home-content{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;padding:8px 14px 4px;overflow:hidden;}
+  .home-scroll{flex:1;overflow-y:auto;padding-bottom:10px;}
+  .home-scroll::-webkit-scrollbar{display:none;}
+  .home-clock-row{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 6px 14px;color:#fff;cursor:pointer;}
+  .home-time{font-size:56px;font-weight:300;letter-spacing:-2px;line-height:1;text-shadow:0 3px 12px rgba(0,0,0,.6);}
+  .home-date{font-size:13px;font-weight:500;opacity:.92;margin-top:3px;text-shadow:0 2px 8px rgba(0,0,0,.65);}
+  .hz-pill{font-size:10px;padding:4px 10px;border-radius:16px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;gap:5px;margin-top:8px;}
+  .app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;}
+  .app-tile{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 2px;border-radius:14px;color:#fff;cursor:pointer;}
+  .app-tile:hover{background:rgba(255,255,255,.08);}
+  .app-icon{
+    width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:24px;
+    border:1px solid rgba(255,255,255,.25);box-shadow:0 6px 14px rgba(0,0,0,.38);position:relative;color:#fff;font-weight:800;
+  }
+  .app-icon.sm{width:42px;height:42px;border-radius:13px;font-size:19px;}
+  .app-badge{
+    position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;
+    background:var(--coral);border:1.5px solid #fff;font-size:10px;font-weight:700;display:grid;place-items:center;
+  }
+  .app-label{font-size:10.5px;font-weight:500;text-align:center;max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px rgba(0,0,0,.85);}
+  .g-pill{
+    height:44px;border-radius:24px;background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.26);
+    display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#fff;margin:8px 4px 6px;
+  }
+  .g-pill input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-size:13px;margin:0 10px;}
+  .g-pill input::placeholder{color:rgba(255,255,255,.8);}
+  .g-mark{font-weight:800;font-size:17px;background:conic-gradient(#ea4335 0 90deg,#4285f4 90deg 180deg,#34a853 180deg 270deg,#fbbc05 270deg 360deg);-webkit-background-clip:text;color:transparent;}
+  .page-dots{display:flex;justify-content:center;gap:6px;margin:2px 0 6px;}
+  .page-dots span{width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.4);}
+  .page-dots span.on{width:14px;background:#fff;}
+  .dock{display:flex;justify-content:space-evenly;align-items:center;padding:4px 0;}
+  .edge-handle{
+    position:absolute;right:2px;top:40%;width:16px;height:86px;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;z-index:10;
+  }
+  .edge-handle::after{content:"";width:4px;height:68px;border-radius:3px;background:rgba(255,255,255,.6);}
+  .edge-drawer{
+    position:absolute;right:8px;top:24%;z-index:25;background:rgba(12,18,32,.9);
+    border:1px solid rgba(255,255,255,.2);border-radius:26px;padding:12px 10px;
+    display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 16px 40px rgba(0,0,0,.6);
+  }
+
+  /* Overlays */
+  .overlay{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;}
+  .shade{background:rgba(7,10,18,.94);color:#fff;padding:14px;overflow-y:auto;gap:12px;}
+  .pill-row{display:flex;gap:10px;}
+  .big-pill{flex:1;height:60px;border-radius:26px;background:rgba(255,255,255,.12);padding:0 12px;display:flex;align-items:center;gap:10px;color:#fff;text-align:left;}
+  .big-pill.on{background:var(--blue);}
+  .big-pill .ico{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;}
+  .card-dark{background:rgba(255,255,255,.1);border-radius:22px;padding:12px;}
+  .round-toggles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;}
+  .rt-btn{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:10.5px;}
+  .rt-btn i{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;font-style:normal;font-size:18px;}
+  .rt-btn.on i{background:var(--blue);}
+  .slider-row{display:flex;align-items:center;gap:10px;margin:6px 0;}
+  .slider-row input[type=range]{flex:1;accent-color:var(--blue);}
+  .hyper-panel{
+    position:absolute;top:40px;left:10px;right:10px;z-index:45;background:var(--glass-strong);
+    border:1px solid rgba(34,211,238,.4);border-radius:22px;padding:14px;color:#fff;
+    box-shadow:0 18px 40px rgba(0,0,0,.6);
+  }
+  .tel-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;}
+  .tel-pill{background:rgba(255,255,255,.07);border-radius:12px;padding:7px 4px;text-align:center;font-family:var(--mono);font-size:11px;}
+  .tel-pill small{display:block;font-family:var(--sans);font-size:9px;opacity:.65;}
+  .hv-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+  .hv-btn{background:rgba(255,255,255,.08);border-radius:14px;padding:10px 4px;color:#fff;font-size:10px;text-align:center;}
+  .toast{
+    position:absolute;bottom:60px;left:50%;transform:translateX(-50%);z-index:80;
+    background:var(--glass-strong);border:1px solid rgba(34,211,238,.45);color:#fff;
+    padding:9px 16px;border-radius:20px;font-size:12px;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis;
+  }
+  .dimmer{position:absolute;inset:0;background:#000;pointer-events:none;z-index:55;}
+  .flashlight{position:absolute;inset:0;background:#fffbeb;z-index:70;display:grid;place-items:center;cursor:pointer;}
+  .flashlight span{background:#0f172a;color:#fff;padding:12px 20px;border-radius:24px;font-size:13px;font-weight:600;}
+  .call-banner{
+    background:#065f46;color:#fff;padding:7px 12px;font-size:12px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;flex-shrink:0;
+  }
+  .dev-hud{
+    position:absolute;top:6px;right:6px;z-index:35;background:rgba(0,0,0,.7);color:var(--green);
+    font-family:var(--mono);font-size:9.5px;padding:3px 7px;border-radius:8px;pointer-events:none;
+  }
+
+  /* Generic App Views */
+  .app-view{flex:1;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);overflow:hidden;}
+  .app-hdr{background:var(--surf);padding:10px 14px;border-bottom:1px solid var(--surf3);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;}
+  .app-hdr h2{font-size:16px;font-weight:700;}
+  .app-body{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;}
+  .card{background:var(--surf);border-radius:18px;padding:13px;border:1px solid var(--surf3);}
+  .card-title{font-size:13.5px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .row{display:flex;align-items:center;gap:8px;}
+  .between{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .muted{color:var(--muted);font-size:11.5px;}
+  .mono{font-family:var(--mono);}
+  .btn{background:var(--blue);color:#fff;padding:9px 14px;border-radius:14px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+  .btn.cyan{background:var(--cyan);color:#042630;}
+  .btn.green{background:#10b981;color:#fff;}
+  .btn.amber{background:var(--amber);color:#1f1300;}
+  .btn.danger{background:rgba(244,63,94,.18);color:var(--coral);}
+  .btn.outline{background:transparent;border:1px solid var(--line);color:var(--fg);}
+  .btn.sm{padding:6px 10px;font-size:11px;border-radius:10px;}
+  .input{width:100%;background:var(--surf2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12.5px;outline:none;color:var(--fg);}
+  .input:focus{border-color:var(--cyan);}
+  .tabs{display:flex;background:var(--surf);border-bottom:1px solid var(--surf3);flex-shrink:0;}
+  .tab{flex:1;padding:10px 4px;font-size:12px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;}
+  .tab.on{color:var(--cyan);border-color:var(--cyan);}
+  .chip-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;flex-shrink:0;}
+  .chip-row::-webkit-scrollbar{display:none;}
+  .chip{padding:6px 11px;border-radius:14px;background:var(--surf2);font-size:11px;white-space:nowrap;color:var(--fg);}
+  .chip.on{background:var(--cyan);color:#042630;font-weight:700;}
+  .pill-tag{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:9px;}
+  .t-high{background:rgba(251,113,133,.18);color:var(--rose);}
+  .t-med{background:rgba(245,158,11,.2);color:var(--amber);}
+  .t-safe{background:rgba(52,211,153,.18);color:var(--green);}
+  .info-row{display:flex;justify-content:space-between;padding:6px 0;font-size:12px;border-bottom:1px solid rgba(128,128,128,.12);}
+  .info-row:last-child{border:none;}
+  .switch{width:40px;height:22px;border-radius:11px;background:var(--surf3);position:relative;cursor:pointer;flex-shrink:0;}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.16s;}
+  .switch.on{background:var(--cyan);}
+  .switch.on::after{left:20px;}
+
+  /* Terminal */
+  .term{flex:1;background:#070b11;color:#93c5fd;font-family:var(--mono);font-size:11.5px;display:flex;flex-direction:column;overflow:hidden;}
+  .term-out{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:3px;word-break:break-word;}
+  .t-p{color:var(--green);} .t-e{color:var(--rose);} .t-a{color:var(--cyan);}
+  .term-in{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#0f1723;border-top:1px solid #1e293b;}
+  .term-in input{flex:1;background:transparent;border:none;outline:none;color:#f8fafc;font-family:var(--mono);font-size:12px;}
+
+  /* Calculator */
+  .calc-disp{background:var(--surf);padding:16px;text-align:right;border-bottom:1px solid var(--surf3);}
+  .calc-expr{font-family:var(--mono);font-size:18px;color:var(--muted);min-height:24px;word-break:break-all;}
+  .calc-res{font-size:34px;font-weight:700;min-height:42px;}
+  .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px;flex:1;}
+  .ck{border-radius:16px;background:var(--surf);font-size:18px;font-weight:600;border:1px solid var(--surf3);}
+  .ck.op{color:var(--cyan);background:var(--surf2);}
+  .ck.eq{background:var(--cyan);color:#042630;font-weight:800;}
+
+  /* Phone dialpad */
+  .dial-num{font-size:28px;font-weight:700;text-align:center;min-height:38px;letter-spacing:1px;}
+  .dial-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:260px;margin:8px auto;}
+  .dk{height:56px;border-radius:50%;background:var(--surf2);font-size:22px;font-weight:600;}
+
+  /* S Pen Canvas */
+  .spen-wrap{flex:1;position:relative;background:#0e1525;overflow:hidden;touch-action:none;}
+  .spen-wrap canvas{width:100%;height:100%;display:block;cursor:crosshair;}
+  .swatch{width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer;}
+  .swatch.on{border-color:#fff;transform:scale(1.12);}
+
+  /* Messages */
+  .bubble{max-width:82%;padding:9px 12px;border-radius:16px;font-size:12.5px;line-height:1.35;}
+  .bubble.out{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px;}
+  .bubble.in{align-self:flex-start;background:var(--surf2);border-bottom-left-radius:4px;}
+
+  /* Browser */
+  .web-frame{flex:1;width:100%;border:none;background:#fff;}
+  .modal-bg{position:absolute;inset:0;background:rgba(0,0,0,.68);z-index:65;display:flex;align-items:center;justify-content:center;padding:18px;}
+  .modal-box{width:100%;max-width:340px;background:var(--surf);border-radius:22px;padding:16px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;}
+</style>
+</head>
+<body>
+<div id="host" class="host-shell">
+  <div class="chassis">
+    <div class="phone-frame">
+      <div class="viewport" id="viewport">
+        <div class="punch-hole"></div>
+        <div id="statusBar" class="status-bar on-wp hidden" onclick="toggleShade()"></div>
+        <div id="callBanner" class="call-banner hidden" onclick="openApp('phone')"></div>
+        <div id="screenArea" class="screen-area"></div>
+        <div id="navBar" class="nav-bar on-wp hidden">
+          <button class="nav-btn" aria-label="Recientes" onclick="openRecents()"><span class="nav-recents"><i></i><i></i><i></i></span></button>
+          <button class="nav-btn" aria-label="Inicio" onclick="goHome()"><span class="nav-home"></span></button>
+          <button class="nav-btn" aria-label="Atrás" onclick="navBack()">&#8592;</button>
+        </div>
+        <div id="shade" class="overlay shade hidden"></div>
+        <div id="hyperPanel" class="hyper-panel hidden"></div>
+        <div id="devHud" class="dev-hud hidden"></div>
+        <div id="alarmModal" class="modal-bg hidden"></div>
+        <div id="flashlight" class="flashlight hidden" onclick="toggleFlashlight()"><span>Toca para apagar linterna virtual</span></div>
+        <div id="dimmer" class="dimmer" style="opacity:0"></div>
+        <div id="toast" class="toast hidden"></div>
+        <div id="appModal" class="modal-bg hidden"></div>
+      </div>
+    </div>
+    <div class="side-keys">
+      <div class="s-key s-vol" title="Hipervisor" onclick="toggleHypervisor()"></div>
+      <div class="s-key s-pwr" title="Bloquear/Desbloquear" onclick="powerKey()"></div>
+      <div class="s-key s-pen" title="Abrir S Pen" onclick="unlockAndOpen('spen')"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "movilvm_s25_ultra_state_v1";
+
+const APPS = {
+  play:      {id:"play",label:"Play Store",icon:"▶",bg:"linear-gradient(135deg,#ffffff,#e2e8f0)",fg:"#0f9d58",cat:"Tienda",sys:true,desc:"Catálogo de web apps y acceso a Google Play Web."},
+  chrome:    {id:"chrome",label:"Chrome",icon:"◎",bg:"linear-gradient(135deg,#ffffff,#e2e8f0)",fg:"#4285f4",cat:"Navegador",url:"https://www.google.com",desc:"Navegador web con pestañas y marcadores."},
+  youtube:   {id:"youtube",label:"YouTube",icon:"▶",bg:"linear-gradient(135deg,#ff0033,#b30024)",cat:"Video",url:"https://m.youtube.com",desc:"Reproduce videos de YouTube móvil."},
+  facebook:  {id:"facebook",label:"Facebook",icon:"f",bg:"linear-gradient(135deg,#1877f2,#0b4db3)",cat:"Social",url:"https://m.facebook.com",desc:"Facebook web móvil."},
+  whatsapp:  {id:"whatsapp",label:"WhatsApp",icon:"💬",bg:"linear-gradient(135deg,#25d366,#128c7e)",cat:"Social",url:"https://web.whatsapp.com",desc:"Acceso a WhatsApp Web."},
+  telegram:  {id:"telegram",label:"Telegram",icon:"✈",bg:"linear-gradient(135deg,#2aabee,#229ed9)",cat:"Social",url:"https://web.telegram.org",desc:"Versión web de Telegram."},
+  cyberlab:  {id:"cyberlab",label:"CyberLab",icon:"🛡",bg:"linear-gradient(135deg,#0e7490,#0f172a)",cat:"Seguridad",sys:true,desc:"Laboratorio seguro SHA-256, EICAR, phishing y firewall."},
+  spen:      {id:"spen",label:"S Pen",icon:"✒",bg:"linear-gradient(135deg,#2b3548,#0f172a)",fg:"#e5c07b",cat:"S Pen",sys:true,desc:"Lienzo de dibujo y notas rápidas S Pen."},
+  gmail:     {id:"gmail",label:"Gmail",icon:"✉",bg:"linear-gradient(135deg,#ea4335,#c5221f)",cat:"Utilidades",url:"https://mail.google.com",desc:"Correo web de Google."},
+  drive:     {id:"drive",label:"Drive",icon:"☁",bg:"linear-gradient(135deg,#34a853,#0f9d58)",cat:"Utilidades",url:"https://drive.google.com",desc:"Google Drive web."},
+  terminal:  {id:"terminal",label:"Terminal",icon:">_",bg:"linear-gradient(135deg,#1e293b,#090d16)",fg:"#34d399",cat:"Sistema",sys:true,desc:"Shell interactivo con sha256, scan, sim y VFS."},
+  files:     {id:"files",label:"Archivos",icon:"📁",bg:"linear-gradient(135deg,#a78bfa,#6d28d9)",cat:"Sistema",sys:true,desc:"Explorador del sistema de archivos aislado."},
+  notes:     {id:"notes",label:"Notas",icon:"📝",bg:"linear-gradient(135deg,#fbbf24,#d97706)",cat:"Sistema",sys:true,desc:"Notas persistentes con colores y fijado."},
+  calc:      {id:"calc",label:"Calculadora",icon:"÷",bg:"linear-gradient(135deg,#fb923c,#ea580c)",cat:"Sistema",sys:true,desc:"Calculadora científica con historial."},
+  clock:     {id:"clock",label:"Reloj",icon:"🕒",bg:"linear-gradient(135deg,#60a5fa,#2563eb)",cat:"Sistema",sys:true,desc:"Alarmas, temporizador y cronómetro."},
+  settings:  {id:"settings",label:"Ajustes",icon:"⚙",bg:"linear-gradient(135deg,#94a3b8,#475569)",cat:"Sistema",sys:true,desc:"eSIM virtual, tema, fondos, PIN y snapshots."},
+  phone:     {id:"phone",label:"Teléfono",icon:"📞",bg:"linear-gradient(135deg,#10b981,#047857)",cat:"Sistema",sys:true,desc:"Marcador DTMF, contactos e historial."},
+  messages:  {id:"messages",label:"Mensajes",icon:"💭",bg:"linear-gradient(135deg,#38bdf8,#0284c7)",cat:"Sistema",sys:true,desc:"SMS locales y buzón OTP simulado."},
+  spotify:   {id:"spotify",label:"Spotify",icon:"♪",bg:"linear-gradient(135deg,#1db954,#15803d)",cat:"Video",url:"https://open.spotify.com",desc:"Reproductor web de Spotify."},
+  reddit:    {id:"reddit",label:"Reddit",icon:"◉",bg:"linear-gradient(135deg,#ff4500,#c23400)",cat:"Social",url:"https://www.reddit.com",desc:"Comunidades y foros en vivo."},
+  twitch:    {id:"twitch",label:"Twitch",icon:"TV",bg:"linear-gradient(135deg,#9146ff,#5b21b6)",cat:"Video",url:"https://m.twitch.tv",desc:"Transmisiones en vivo."},
+  github:    {id:"github",label:"GitHub",icon:"{}",bg:"linear-gradient(135deg,#334155,#0f172a)",cat:"Utilidades",url:"https://github.com",desc:"Repositorios y código abierto."},
+  maps:      {id:"maps",label:"Mapas",icon:"🗺",bg:"linear-gradient(135deg,#22c55e,#15803d)",cat:"Utilidades",url:"https://www.openstreetmap.org",desc:"Mapas interactivos OpenStreetMap."},
+  translate: {id:"translate",label:"Traductor",icon:"A文",bg:"linear-gradient(135deg,#38bdf8,#1d4ed8)",cat:"Utilidades",url:"https://translate.google.com",desc:"Traductor web."},
+  wikipedia: {id:"wikipedia",label:"Wikipedia",icon:"W",bg:"linear-gradient(135deg,#e2e8f0,#64748b)",cat:"Utilidades",url:"https://es.m.wikipedia.org",desc:"Enciclopedia libre en español."},
+  bbc:       {id:"bbc",label:"BBC Mundo",icon:"📰",bg:"linear-gradient(135deg,#b91c1c,#7f1d1d)",cat:"Utilidades",url:"https://www.bbc.com/mundo",desc:"Noticias internacionales."}
+};
+
+const HOME_ORDER = ["play","chrome","youtube","facebook","whatsapp","telegram","cyberlab","spen","gmail","drive","terminal","files","notes","calc","clock","settings","spotify","reddit","twitch","github","maps","translate","wikipedia","bbc"];
+const DOCK_APPS = ["phone","messages","chrome","play"];
+const WALLPAPERS = [
+  {key:"s25",label:"S25 Ultra",cls:"wp-s25"},
+  {key:"aurora",label:"Aurora",cls:"wp-aurora"},
+  {key:"dune",label:"Titanio",cls:"wp-dune"},
+  {key:"prism",label:"Prisma",cls:"wp-prism"}
+];
+
+function defaultFs(){
+  return [
+    {path:"/",parent:"",name:"/",dir:true,content:""},
+    {path:"/home",parent:"/",name:"home",dir:true,content:""},
+    {path:"/home/documentos",parent:"/home",name:"documentos",dir:true,content:""},
+    {path:"/home/descargas",parent:"/home",name:"descargas",dir:true,content:""},
+    {path:"/home/sistema",parent:"/home",name:"sistema",dir:true,content:""},
+    {path:"/home/muestras_lab",parent:"/home",name:"muestras_lab",dir:true,content:""},
+    {path:"/home/cuarentena",parent:"/home",name:"cuarentena",dir:true,content:""},
+    {path:"/home/documentos/leeme.txt",parent:"/home/documentos",name:"leeme.txt",dir:false,content:"MóvilVM Virtual OS 1.0 (Edición Web)\nEntorno sandboxed con almacenamiento persistente.\nArquitectura: arm64-v8a (simulada)"},
+    {path:"/home/sistema/config.cfg",parent:"/home/sistema",name:"config.cfg",dir:false,content:"vm.hostname=s25ultra-vm\nvm.os=OneUI7-MovilOS\nvm.ram_mb=12288\nvm.esim=active"},
+    {path:"/home/descargas/registro_boot.log",parent:"/home/descargas",name:"registro_boot.log",dir:false,content:"[0.00] Bootloader OK\n[0.42] Montando VFS /\n[0.78] eSIM virtual MovilVM 5G lista\n[1.10] CyberLab y apps activas"},
+    ...labSampleNodes()
+  ];
+}
+function labSampleNodes(){
+  return [
+    {path:"/home/muestras_lab/eicar_test.txt",parent:"/home/muestras_lab",name:"eicar_test.txt",dir:false,content:"X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"},
+    {path:"/home/muestras_lab/factura_phishing_demo.html",parent:"/home/muestras_lab",name:"factura_phishing_demo.html",dir:false,content:"<!-- MUESTRA EDUCATIVA INOFENSIVA -->\n<html><body><h3>Urgente: verifica tu cuenta</h3><p>Accede en http://login-verificacion-demo.invalid/reset</p></body></html>"},
+    {path:"/home/muestras_lab/apk_spyware_manifest_demo.txt",parent:"/home/muestras_lab",name:"apk_spyware_manifest_demo.txt",dir:false,content:"SAMPLE_MANIFEST_DEMO\npackage=com.demo.linterna.falsa\npermissions=READ_SMS,RECORD_AUDIO,ACCESS_FINE_LOCATION,SYSTEM_ALERT_WINDOW\nbeacon=http://198.51.100.42:8080/telemetry-demo\nstatus=INERT_EDUCATIONAL_SAMPLE"},
+    {path:"/home/muestras_lab/ransomware_nota_demo.txt",parent:"/home/muestras_lab",name:"ransomware_nota_demo.txt",dir:false,content:"[SIMULACIÓN EDUCATIVA]\nEjemplo visual de nota de rescate (IOC: .locked). No cifra ni toca archivos reales."},
+    {path:"/home/muestras_lab/guia_laboratorio.txt",parent:"/home/muestras_lab",name:"guia_laboratorio.txt",dir:false,content:"GUÍA DE LABORATORIO SEGURO\n- Para probar malware REAL usa PC con VirtualBox/QEMU/Android Emulator.\n- Activa Snapshots + red Host-Only.\n- Nunca ejecutes virus reales en tu celular principal."}
+  ];
+}
+
+function defaultState(){
+  return {
+    config:{
+      darkMode:true, wallpaper:"s25", brightness:1, volume:.7,
+      wifi:true, bluetooth:true, airplane:false, dnd:false, bezel:true,
+      battery:86, charging:false, pinEnabled:false, pinCode:"1234",
+      deviceName:"Galaxy S25 Ultra (VM)", devMode:false, devTaps:0,
+      simActive:true, simIccid:"8952010250199482710F", firewallStrict:false,
+      account:{name:"Usuario S25 VM",email:"local@movilvm.device",phone:"+52 55 0100-2501",carrier:"MóvilVM Virtual 5G"}
+    },
+    installed:[...Object.keys(APPS)],
+    customApps:[],
+    notes:[
+      {id:1,title:"Guía rápida de MóvilVM",body:"• Toca la barra superior para abrir el Panel rápido.\n• Usa CyberLab o Terminal (sha256, scan, firewall).\n• Crea snapshots en Ajustes para restaurar tu VM.",color:"#0e3a4a",pinned:true,ts:Date.now()-60000},
+      {id:2,title:"Comandos útiles Terminal",body:"neofetch\nls /home/muestras_lab\nscan /home/muestras_lab\nsha256 /home/muestras_lab/eicar_test.txt\nsim / ifconfig / firewall on",color:"#0c3b2e",pinned:false,ts:Date.now()-180000}
+    ],
+    contacts:[
+      {id:1,name:"Eco Local (Prueba)",phone:"555-0100",role:"Bucle VM",echo:true},
+      {id:2,name:"Consola del Sistema",phone:"555-0001",role:"Interno",echo:false},
+      {id:3,name:"Buzón de Pruebas",phone:"555-0199",role:"Línea local",echo:false}
+    ],
+    messages:[
+      {id:1,thread:"555-0001",title:"Consola del Sistema",body:"Bienvenido a MóvilVM S25 Ultra (Edición Web). Todo se guarda localmente en tu navegador.",out:false,ts:Date.now()-300000},
+      {id:2,thread:"555-0100",title:"Eco Local (Prueba)",body:"Canal de prueba activo. Escribe cualquier mensaje y recibirás respuesta automática.",out:false,ts:Date.now()-120000},
+      {id:3,thread:"eSIM-OTP",title:"eSIM Virtual • Códigos",body:"[PRUEBA LOCAL] Chip eSIM virtual instalado. Simula códigos OTP desde Ajustes. No recibe SMS de operadoras reales.",out:false,ts:Date.now()-60000}
+    ],
+    callLogs:[],
+    alarms:[
+      {id:1,hour:8,min:0,label:"Despertador VM",on:false},
+      {id:2,hour:13,min:30,label:"Revisión snapshot",on:false}
+    ],
+    fs:defaultFs(),
+    snapshots:[],
+    notifications:[
+      {id:1,app:"cyberlab",title:"CyberLab Sandbox listo",body:"5 muestras educativas seguras en /home/muestras_lab.",time:"Ahora"},
+      {id:2,app:"messages",title:"eSIM Virtual 5G",body:"Chip virtual activo para pruebas OTP locales.",time:"Hace 1m"}
+    ]
+  };
+}
+
+let state = loadState();
+let screen = "boot"; // boot | lock | home | recents | app:<id> | custom:<id>
+let openApps = [];
+let shadeOpen = false, hyperOpen = false, flashOn = false, edgeOpen = false;
+let uptimeSec = 0, bootProgress = 0, bootLogs = [], bootTimer = null;
+let activeCall = null, callTimer = null;
+let toastTimer = null, ringingKey = null;
+let tel = {cpu:12,ram:3420,ramTotal:12288,temp:32,fps:120};
+let calc = {expr:"",prev:"0",err:"",hist:[]};
+let timerState = {total:60,rem:60,running:false,iv:null};
+let swState = {ms:0,running:false,laps:[],iv:null,start:0};
+let term = {cwd:"/home",lines:[
+  {k:"a",t:"MovilOS 1.0 LTS (ttyVM0) — Shell virtual local"},
+  {k:"o",t:"Escribe 'help' para ver comandos (incluye sha256, scan, sim, ifconfig, firewall)."}
+]};
+let ui = {
+  homeQuery:"", searchOpen:false, lockPinMode:false, lockPin:"", lockPinErr:false,
+  phoneTab:"dial", dialNum:"",
+  activeThread:null,
+  noteQuery:"",
+  filesPath:"/home", filesOpen:null,
+  playCat:"Todo", playQuery:"",
+  cyberTab:"scan", cyberScanning:false, cyberProg:0, cyberScanned:false, cyberUrl:"http://login-verificacion-demo.invalid/reset",
+  webUrl:{}, webTabs:[{id:1,title:"Google",url:"https://www.google.com"}], webIdx:0, webTabView:false
+};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const s = JSON.parse(raw);
+    const d = defaultState();
+    s.config = {...d.config, ...(s.config||{}), account:{...d.config.account, ...(s.config?.account||{})}};
+    s.installed = Array.from(new Set([...(s.installed||[]), ...d.installed]));
+    return {...d, ...s};
+  }catch{ return defaultState(); }
+}
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch{}
+}
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function safeUrl(raw){
+  const t = String(raw||"").trim();
+  if(!t) return "https://www.google.com";
+  const l = t.toLowerCase();
+  if(["javascript:","file:","content:","data:","vbscript:","intent:"].some(p=>l.startsWith(p))) return "https://www.google.com";
+  if(l.startsWith("https://")||l.startsWith("http://")) return t;
+  if(!t.includes(" ") && t.includes(".")) return "https://"+t;
+  return "https://www.google.com/search?q="+encodeURIComponent(t);
+}
+function isSafeHttp(raw){
+  try{const u=new URL(raw);return u.protocol==="https:"||u.protocol==="http:";}catch{return false;}
+}
+function wpClass(){ return (WALLPAPERS.find(w=>w.key===state.config.wallpaper)||WALLPAPERS[0]).cls; }
+function fmtTime(d=new Date()){ return d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit",hour12:false}); }
+function fmtDate(d=new Date()){ const t=d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}); return t[0].toUpperCase()+t.slice(1); }
+function fmtDur(sec){
+  const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+  return h?`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+function toast(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg; el.classList.remove("hidden");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.add("hidden"),2400);
+}
+function pushNotif(app,title,body){
+  state.notifications.unshift({id:Date.now()+Math.random(),app,title,body,time:fmtTime()});
+  state.notifications=state.notifications.slice(0,12);
+  saveState();
+}
+
+// Web Audio DTMF / alert tones
+function playTone(freq1,freq2=0,ms=95){
+  if(state.config.dnd || state.config.volume<=0.02) return;
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const g = ctx.createGain(); g.gain.value = state.config.volume*0.12; g.connect(ctx.destination);
+    const o1 = ctx.createOscillator(); o1.frequency.value=freq1; o1.connect(g); o1.start();
+    let o2=null; if(freq2){o2=ctx.createOscillator();o2.frequency.value=freq2;o2.connect(g);o2.start();}
+    setTimeout(()=>{o1.stop();if(o2)o2.stop();ctx.close();},ms);
+  }catch{}
+}
+const DTMF={"1":[697,1209],"2":[697,1336],"3":[697,1477],"4":[770,1209],"5":[770,1336],"6":[770,1477],"7":[852,1209],"8":[852,1336],"9":[852,1477],"*":[941,1209],"0":[941,1336],"#":[941,1477]};
+
+async function sha256(str){
+  if(window.crypto?.subtle){
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  let h=0x811c9dc5; for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193);}
+  return (h>>>0).toString(16).padStart(8,"0")+" (fallback sin SubtleCrypto)";
+}
+
+// Safe math evaluator (no eval!)
+function evalMath(raw){
+  const s = raw.replace(/×/g,"*").replace(/÷/g,"/").replace(/\s+/g,"");
+  if(!s) return {ok:true,val:"0"};
+  if(!/^[0-9+\-*/().%^]+$/.test(s)) return {ok:false,err:"Caracter inválido"};
+  try{
+    let i=0;
+    const peek=()=>s[i];
+    const num=()=>{
+      let start=i;
+      while(/[0-9.]/.test(peek())) i++;
+      if(start===i) throw new Error("Número esperado");
+      return parseFloat(s.slice(start,i));
+    };
+    const factor=()=>{
+      if(peek()==="+"){i++;return factor();}
+      if(peek()==="-"){i++;return -factor();}
+      if(peek()==="("){i++;const v=expr();if(peek()!==")")throw new Error("Falta ')'");i++;return v;}
+      return num();
+    };
+    const pow=()=>{let v=factor();while(peek()==="^"){i++;v=Math.pow(v,factor());}return v;};
+    const term=()=>{
+      let v=pow();
+      while(peek()==="*"||peek()==="/"||peek()==="%"){
+        const op=s[i++]; const r=pow();
+        if(op==="*") v*=r;
+        else if(op==="/"){if(r===0)throw new Error("División por 0");v/=r;}
+        else v%=r;
+      }
+      return v;
+    };
+    const expr=()=>{
+      let v=term();
+      while(peek()==="+"||peek()==="-"){const op=s[i++];const r=term();v=op==="+"?v+r:v-r;}
+      return v;
+    };
+    const res = expr();
+    if(i<s.length || !Number.isFinite(res)) throw new Error("Sintaxis inválida");
+    return {ok:true,val:String(Number(res.toPrecision(12)))};
+  }catch(e){ return {ok:false,err:e.message||"Error"}; }
+}
+
+// VFS helpers
+function normPath(raw){
+  const parts = String(raw||"/").split("/").filter(p=>p&&p!==".");
+  const stack=[];
+  for(const p of parts){ if(p==="..") stack.pop(); else stack.push(p); }
+  return stack.length ? "/"+stack.join("/") : "/";
+}
+function getNode(p){ return state.fs.find(n=>n.path===normPath(p)); }
+function listDir(p){
+  const n=normPath(p);
+  return state.fs.filter(x=>x.parent===n).sort((a,b)=>(b.dir-a.dir)||a.name.localeCompare(b.name));
+}
+function writeFile(p,content){
+  const n=normPath(p); if(n==="/") return false;
+  const parent=n.slice(0,n.lastIndexOf("/"))||"/";
+  const pn=getNode(parent); if(!pn||!pn.dir) return false;
+  const name=n.slice(n.lastIndexOf("/")+1);
+  const idx=state.fs.findIndex(x=>x.path===n);
+  const obj={path:n,parent,name,dir:false,content:String(content)};
+  if(idx>=0) state.fs[idx]=obj; else state.fs.push(obj);
+  saveState(); return true;
+}
+function mkDir(p){
+  const n=normPath(p); if(n==="/") return false;
+  const parent=n.slice(0,n.lastIndexOf("/"))||"/";
+  const pn=getNode(parent); if(!pn||!pn.dir) return false;
+  if(getNode(n)) return true;
+  state.fs.push({path:n,parent,name:n.slice(n.lastIndexOf("/")+1),dir:true,content:""});
+  saveState(); return true;
+}
+function delNode(p){
+  const n=normPath(p); if(n==="/"||n==="/home") return false;
+  const before=state.fs.length;
+  state.fs=state.fs.filter(x=>x.path!==n && !x.path.startsWith(n+"/"));
+  if(state.fs.length!==before){saveState();return true;} return false;
+}
+
+// Chrome & Core Controls
+function applyTheme(){
+  document.body.classList.toggle("light",!state.config.darkMode);
+  document.getElementById("host").classList.toggle("fullscreen",!state.config.bezel);
+  document.getElementById("dimmer").style.opacity=String(Math.max(0,Math.min(.72,1-state.config.brightness)));
+}
+function renderChrome(){
+  applyTheme();
+  const isWp = screen==="home" || screen==="lock";
+  const showBars = screen!=="boot";
+  const sb = document.getElementById("statusBar");
+  const nb = document.getElementById("navBar");
+  sb.classList.toggle("hidden",!showBars);
+  nb.classList.toggle("hidden",!showBars||screen==="lock");
+  sb.classList.toggle("on-wp",isWp);
+  nb.classList.toggle("on-wp",isWp);
+
+  const wifi = state.config.airplane ? "✈" : (state.config.wifi ? "WiFi" : "Sin red");
+  const sig = state.config.airplane ? "" : (state.config.simActive ? "5G" : "Sin SIM");
+  const chg = state.config.charging ? "⚡" : "";
+  sb.innerHTML = `
+    <div class="status-left">
+      <span>${fmtTime()}</span>
+      <span class="vm-chip" onclick="event.stopPropagation();toggleHypervisor()"><i class="dot-live"></i>${state.config.devMode?tel.cpu+"%":"VM"}</span>
+    </div>
+    <div class="status-right">
+      ${state.config.dnd?"<span>🌙</span>":""}
+      ${state.config.bluetooth&&!state.config.airplane?"<span>BT</span>":""}
+      <span>${wifi}</span>
+      ${sig?`<span style="opacity:${state.config.simActive?1:.4}">${sig}</span>`:""}
+      <span style="color:${state.config.charging?"#34d399":state.config.battery<=20?"#f43f5e":"inherit"}">${chg}${state.config.battery}%</span>
+    </div>`;
+
+  const cb = document.getElementById("callBanner");
+  if(activeCall && screen!=="app:phone" && screen!=="boot"){
+    cb.classList.remove("hidden");
+    cb.innerHTML = `<span>📞 ${esc(activeCall.name)} • ${activeCall.connected?fmtDur(activeCall.sec):"Llamando…"}</span><button class="btn sm danger" onclick="event.stopPropagation();endCall()">Colgar</button>`;
+  }else cb.classList.add("hidden");
+
+  const hud = document.getElementById("devHud");
+  hud.classList.toggle("hidden", !(state.config.devMode && showBars));
+  hud.textContent = `${tel.fps} FPS • CPU ${tel.cpu}% • RAM ${tel.ram}MB`;
+
+  document.getElementById("flashlight").classList.toggle("hidden",!flashOn);
+  renderShade();
+  renderHypervisor();
+}
+
+function renderShade(){
+  const el = document.getElementById("shade");
+  el.classList.toggle("hidden",!shadeOpen);
+  if(!shadeOpen) return;
+  const wifiOn = state.config.wifi && !state.config.airplane;
+  const btOn = state.config.bluetooth && !state.config.airplane;
+  el.innerHTML = `
+    <div class="between">
+      <div><h2 style="font-size:18px">Panel rápido</h2><div class="muted">${esc(state.config.deviceName)}</div></div>
+      <button class="nav-btn" style="color:#fff;font-size:20px" onclick="toggleShade(false)">✕</button>
+    </div>
+    <div class="pill-row">
+      <button class="big-pill ${wifiOn?"on":""}" onclick="state.config.wifi=!state.config.wifi;saveState();renderChrome()">
+        <span class="ico">📶</span><span><b>Wi-Fi</b><br><small>${wifiOn?"Conectado":"Apagado"}</small></span>
+      </button>
+      <button class="big-pill ${btOn?"on":""}" onclick="state.config.bluetooth=!state.config.bluetooth;saveState();renderChrome()">
+        <span class="ico">ᛒ</span><span><b>Bluetooth</b><br><small>${btOn?"Activado":"Apagado"}</small></span>
+      </button>
+    </div>
+    <div class="card-dark round-toggles">
+      <button class="rt-btn ${state.config.airplane?"on":""}" onclick="state.config.airplane=!state.config.airplane;saveState();renderChrome()"><i>✈</i>Avión</button>
+      <button class="rt-btn ${state.config.darkMode?"on":""}" onclick="state.config.darkMode=!state.config.darkMode;saveState();renderAll()"><i>🌙</i>Oscuro</button>
+      <button class="rt-btn ${state.config.dnd?"on":""}" onclick="state.config.dnd=!state.config.dnd;saveState();renderChrome()"><i>⛔</i>No mol.</button>
+      <button class="rt-btn ${flashOn?"on":""}" onclick="toggleFlashlight()"><i>🔦</i>Linterna</button>
+    </div>
+    <div class="card-dark">
+      <div class="slider-row"><span>☀</span><input type="range" min="0.25" max="1" step="0.01" value="${state.config.brightness}" oninput="state.config.brightness=+this.value;applyTheme();saveState()"/></div>
+      <div class="slider-row"><span>🔊</span><input type="range" min="0" max="1" step="0.01" value="${state.config.volume}" oninput="state.config.volume=+this.value;saveState()"/></div>
+    </div>
+    <div class="between"><b style="font-size:13px">Notificaciones (${state.notifications.length})</b>${state.notifications.length?`<button class="btn sm outline" style="color:var(--cyan);border-color:rgba(255,255,255,.2)" onclick="state.notifications=[];saveState();renderShade()">Borrar todo</button>`:""}</div>
+    ${state.notifications.length?state.notifications.map(n=>`
+      <div class="card-dark between" style="cursor:pointer" onclick="shadeOpen=false;openApp('${esc(n.app)}')">
+        <div style="min-width:0"><b style="font-size:12.5px">${esc(n.title)} • ${esc(n.time)}</b><div class="muted" style="color:rgba(255,255,255,.78)">${esc(n.body)}</div></div>
+        <button style="color:#fff;padding:6px" onclick="event.stopPropagation();state.notifications=state.notifications.filter(x=>x.id!==${n.id});saveState();renderShade()">✕</button>
+      </div>`).join(""):`<div class="muted" style="text-align:center;padding:24px">Sin notificaciones pendientes</div>`}
+  `;
+}
+
+function renderHypervisor(){
+  const el = document.getElementById("hyperPanel");
+  el.classList.toggle("hidden",!hyperOpen);
+  if(!hyperOpen) return;
+  el.innerHTML = `
+    <div class="between">
+      <div><b style="font-size:15px">Hipervisor MóvilVM</b><div style="font-size:11px;color:var(--cyan)">${esc(state.config.deviceName)}</div></div>
+      <button style="color:#fff;font-size:18px;padding:4px" onclick="toggleHypervisor(false)">✕</button>
+    </div>
+    <div class="tel-grid">
+      <div class="tel-pill"><small>CPU</small>${tel.cpu}%</div>
+      <div class="tel-pill"><small>RAM</small>${(tel.ram/1024).toFixed(1)}G</div>
+      <div class="tel-pill"><small>TEMP</small>${tel.temp}°C</div>
+      <div class="tel-pill"><small>UP</small>${Math.floor(uptimeSec/60)}m</div>
+    </div>
+    <div class="hv-actions">
+      <button class="hv-btn" onclick="state.config.bezel=!state.config.bezel;saveState();renderChrome()">📱<br>${state.config.bezel?"Completa":"Marco"}</button>
+      <button class="hv-btn" onclick="lockDevice()">🔒<br>Bloquear</button>
+      <button class="hv-btn" onclick="createSnapshot('Rápido');hyperOpen=false;renderChrome()">💾<br>Snapshot</button>
+      <button class="hv-btn" style="color:var(--coral)" onclick="startBoot()">↻<br>Reiniciar</button>
+    </div>`;
+}
+
+function toggleShade(v){hyperOpen=false;shadeOpen=v??!shadeOpen;renderChrome();}
+function toggleHypervisor(v){shadeOpen=false;hyperOpen=v??!hyperOpen;renderChrome();}
+function toggleFlashlight(){flashOn=!flashOn;renderChrome();}
+function powerKey(){if(screen==="lock") unlockDevice(); else if(screen!=="boot") lockDevice();}
+function lockDevice(){shadeOpen=false;hyperOpen=false;ui.lockPinMode=false;ui.lockPin="";ui.lockPinErr=false;screen="lock";renderAll();}
+function unlockDevice(){screen="home";renderAll();}
+function unlockAndOpen(id){if(screen==="lock")screen="home";openApp(id);}
+function goHome(){shadeOpen=false;hyperOpen=false;edgeOpen=false;screen="home";renderAll();}
+function openRecents(){shadeOpen=false;hyperOpen=false;screen="recents";renderAll();}
+function navBack(){
+  if(shadeOpen){shadeOpen=false;return renderChrome();}
+  if(hyperOpen){hyperOpen=false;return renderChrome();}
+  if(screen.startsWith("app:")||screen.startsWith("custom:")||screen==="recents") return goHome();
+  if(screen==="home") return lockDevice();
+}
+function openApp(id){
+  shadeOpen=false;hyperOpen=false;edgeOpen=false;
+  if(!APPS[id]) return;
+  openApps = [id, ...openApps.filter(x=>x!==id)];
+  screen="app:"+id;
+  renderAll();
+}
+function openCustom(id){
+  shadeOpen=false;hyperOpen=false;edgeOpen=false;
+  screen="custom:"+id;
+  renderAll();
+}
+
+// Boot
+function startBoot(){
+  clearInterval(bootTimer);
+  screen="boot"; shadeOpen=false; hyperOpen=false; bootProgress=0; bootLogs=[];
+  const steps=[
+    [15,"[OK] Inicializando hipervisor MóvilVM v2.4..."],
+    [32,"[OK] CPU virtual arm64-v8a (8 núcleos) lista"],
+    [50,"[OK] RAM sandbox asignada: 12288 MB"],
+    [68,"[OK] Montando VFS /home y /home/muestras_lab"],
+    [85,"[OK] eSIM virtual 5G y CyberLab activos"],
+    [100,"[OK] Galaxy S25 Ultra • One UI 7 listo."]
+  ];
+  let idx=0; renderAll();
+  bootTimer=setInterval(()=>{
+    if(idx>=steps.length){clearInterval(bootTimer);setTimeout(()=>{screen="lock";renderAll();},240);return;}
+    bootProgress=steps[idx][0]; bootLogs.push(steps[idx][1]); idx++; renderAll();
+  },240);
+}
+function skipBoot(){clearInterval(bootTimer);bootProgress=100;screen="lock";renderAll();}
+
+// Render Router
+function renderAll(){
+  renderChrome();
+  const area = document.getElementById("screenArea");
+  if(screen==="boot") return renderBoot(area);
+  if(screen==="lock") return renderLock(area);
+  if(screen==="home") return renderHome(area);
+  if(screen==="recents") return renderRecents(area);
+  if(screen.startsWith("custom:")){
+    const c = state.customApps.find(x=>x.id===screen.slice(7));
+    return c ? renderBrowser(area,{id:"chrome",label:c.label,url:c.url,color:"#06b6d4"}) : goHome();
+  }
+  const id = screen.slice(4);
+  if(id==="play") return renderPlayStore(area);
+  if(id==="cyberlab") return renderCyberLab(area);
+  if(id==="settings") return renderSettings(area);
+  if(id==="terminal") return renderTerminal(area);
+  if(id==="files") return renderFiles(area);
+  if(id==="notes") return renderNotes(area);
+  if(id==="calc") return renderCalc(area);
+  if(id==="clock") return renderClock(area);
+  if(id==="phone") return renderPhone(area);
+  if(id==="messages") return renderMessages(area);
+  if(id==="spen") return renderSPen(area);
+  if(APPS[id]?.url) return renderBrowser(area,APPS[id]);
+  goHome();
+}
+
+function renderBoot(area){
+  area.innerHTML = `
+    <div class="boot-screen">
+      <div class="boot-logo">VM</div>
+      <h2>Galaxy S25 Ultra</h2>
+      <div class="muted" style="color:var(--cyan)">One UI 7 • MóvilVM OS 1.0</div>
+      <div class="boot-bar"><div class="boot-fill" style="width:${bootProgress}%"></div></div>
+      <div class="boot-logs">${bootLogs.map(l=>`<div>${esc(l)}</div>`).join("")}</div>
+      <button class="btn outline" style="color:#fff;margin-top:8px" onclick="skipBoot()">Omitir arranque</button>
+    </div>`;
+}
+
+function renderLock(area){
+  const notifs = state.notifications.slice(0,2);
+  area.innerHTML = `
+    <div class="lock-screen ${wpClass()}">
+      <div class="lock-shade"></div>
+      <div class="lock-body">
+        <div class="lock-date">${fmtDate()}</div>
+        <div class="lock-time">${fmtTime()}</div>
+        ${!ui.lockPinMode ? `
+          <div class="lock-notifs">
+            ${notifs.map(n=>`<div class="lock-notif" onclick="tryUnlock()"><b>${esc(n.title)}</b><span>${esc(n.body)}</span></div>`).join("")}
+          </div>
+          <div class="lock-bottom">
+            <button class="round-btn" onclick="toggleFlashlight()">🔦</button>
+            <button class="now-bar" onclick="tryUnlock()">
+              <i class="dot-live" style="width:7px;height:7px"></i>
+              <span>${state.config.pinEnabled?"Ingresar PIN":"Toca para desbloquear"}<small>${esc(state.config.account.phone)}</small></span>
+            </button>
+            <button class="round-btn" onclick="if(state.config.pinEnabled)tryUnlock();else unlockAndOpen('terminal')">&gt;_</button>
+          </div>
+        ` : `
+          <div class="pin-pad">
+            <div style="font-size:13px;color:${ui.lockPinErr?"var(--rose)":"#fff"}">${ui.lockPinErr?"PIN incorrecto (predet. 1234)":"Introduce tu PIN de 4 dígitos"}</div>
+            <div class="pin-dots">${[0,1,2,3].map(i=>`<span class="pin-dot ${ui.lockPinErr?"err":i<ui.lockPin.length?"on":""}"></span>`).join("")}</div>
+            <div class="pin-grid">
+              ${["1","2","3","4","5","6","7","8","9"].map(d=>`<button class="pin-key" onclick="pinTap('${d}')">${d}</button>`).join("")}
+              <button class="pin-key" style="font-size:13px" onclick="ui.lockPinMode=false;ui.lockPin='';renderAll()">Volver</button>
+              <button class="pin-key" onclick="pinTap('0')">0</button>
+              <button class="pin-key" onclick="ui.lockPin=ui.lockPin.slice(0,-1);renderAll()">⌫</button>
+            </div>
+          </div>
+        `}
+      </div>
+    </div>`;
+}
+function tryUnlock(){ if(state.config.pinEnabled){ui.lockPinMode=true;ui.lockPin="";ui.lockPinErr=false;renderAll();} else unlockDevice(); }
+function pinTap(d){
+  ui.lockPinErr=false;
+  if(ui.lockPin.length<4) ui.lockPin+=d;
+  if(ui.lockPin.length===4){
+    if(ui.lockPin===state.config.pinCode){ui.lockPinMode=false;ui.lockPin="";unlockDevice();}
+    else{ui.lockPinErr=true;ui.lockPin="";renderAll();}
+  }else renderAll();
+}
+
+function appIconHtml(a,sm=false,badge=0){
+  return `<div class="app-icon ${sm?"sm":""}" style="background:${a.bg};color:${a.fg||"#fff"}">${esc(a.icon)}${badge?`<span class="app-badge">${badge>9?"9+":badge}</span>`:""}</div>`;
+}
+
+function renderHome(area){
+  const q = ui.homeQuery.trim().toLowerCase();
+  const visible = HOME_ORDER.filter(id=>state.installed.includes(id)).map(id=>APPS[id])
+    .concat(q?[APPS.phone,APPS.messages]:[])
+    .filter(a=>!q||a.label.toLowerCase().includes(q));
+  const customVis = state.customApps.filter(c=>!q||c.label.toLowerCase().includes(q));
+  const edgeApps = ["cyberlab","whatsapp","telegram","spen","terminal","settings"].map(id=>APPS[id]);
+
+  area.innerHTML = `
+    <div class="home-screen ${wpClass()}">
+      <div class="home-scrim"></div>
+      <div class="home-content">
+        <div class="home-scroll">
+          <div class="home-clock-row" onclick="toggleHypervisor(true)">
+            <div>
+              <div class="home-time">${fmtTime()}</div>
+              <div class="home-date">${fmtDate()}</div>
+            </div>
+            <div class="hz-pill"><i class="dot-live"></i>${tel.fps}Hz</div>
+          </div>
+          <div class="app-grid">
+            ${visible.map(a=>`<button class="app-tile" onclick="openApp('${a.id}')">${appIconHtml(a,false,state.notifications.filter(n=>n.app===a.id).length)}<span class="app-label">${esc(a.label)}</span></button>`).join("")}
+            ${customVis.map(c=>`<button class="app-tile" onclick="openCustom('${esc(c.id)}')">${appIconHtml({icon:c.label[0]?.toUpperCase()||"W",bg:"linear-gradient(135deg,#22d3ee,#1d4ed8)"})}<span class="app-label">${esc(c.label)}</span></button>`).join("")}
+          </div>
+        </div>
+        <div class="g-pill">
+          <span class="g-mark">G</span>
+          <input placeholder="Buscar apps o Google" value="${esc(ui.homeQuery)}" oninput="ui.homeQuery=this.value;renderHomeGridOnly()" onkeydown="if(event.key==='Enter'&&this.value.trim()){openUrlInChrome(this.value)}"/>
+          <button style="color:#fff;font-size:15px" onclick="openApp('chrome')">🔍</button>
+        </div>
+        <div class="page-dots"><span class="on"></span><span></span></div>
+        <div class="dock">
+          ${DOCK_APPS.map(id=>`<button onclick="openApp('${id}')">${appIconHtml(APPS[id],false,id==="messages"?state.notifications.filter(n=>n.app==="messages").length:0)}</button>`).join("")}
+        </div>
+      </div>
+      ${!edgeOpen?`<div class="edge-handle" onclick="edgeOpen=true;renderAll()"></div>`:`
+        <div class="overlay" style="background:rgba(0,0,0,.35);z-index:22" onclick="edgeOpen=false;renderAll()"></div>
+        <div class="edge-drawer">
+          <span style="font-size:10px;color:rgba(255,255,255,.7);font-weight:700">Edge</span>
+          ${edgeApps.map(a=>`<button onclick="openApp('${a.id}')">${appIconHtml(a,true)}</button>`).join("")}
+        </div>`}
+    </div>`;
+}
+function renderHomeGridOnly(){
+  const grid = document.querySelector(".app-grid"); if(!grid) return;
+  const q = ui.homeQuery.trim().toLowerCase();
+  const visible = HOME_ORDER.filter(id=>state.installed.includes(id)).map(id=>APPS[id])
+    .concat(q?[APPS.phone,APPS.messages]:[]).filter(a=>!q||a.label.toLowerCase().includes(q));
+  const customVis = state.customApps.filter(c=>!q||c.label.toLowerCase().includes(q));
+  grid.innerHTML = visible.map(a=>`<button class="app-tile" onclick="openApp('${a.id}')">${appIconHtml(a,false,state.notifications.filter(n=>n.app===a.id).length)}<span class="app-label">${esc(a.label)}</span></button>`).join("")
+    + customVis.map(c=>`<button class="app-tile" onclick="openCustom('${esc(c.id)}')">${appIconHtml({icon:c.label[0]?.toUpperCase()||"W",bg:"linear-gradient(135deg,#22d3ee,#1d4ed8)"})}<span class="app-label">${esc(c.label)}</span></button>`).join("");
+}
+
+function renderRecents(area){
+  area.innerHTML = `
+    <div class="app-view">
+      <div class="app-hdr"><h2>Recientes (${openApps.length})</h2>${openApps.length?`<button class="btn sm danger" onclick="openApps=[];goHome()">Cerrar todo</button>`:""}</div>
+      <div class="app-body">
+        ${openApps.length?openApps.map(id=>{const a=APPS[id];return `
+          <div class="card between" style="cursor:pointer" onclick="openApp('${id}')">
+            <div class="row">${appIconHtml(a,true)}<div><b>${esc(a.label)}</b><div class="muted">${esc(a.cat)}</div></div></div>
+            <button class="btn sm outline" onclick="event.stopPropagation();openApps=openApps.filter(x=>x!=='${id}');renderAll()">✕</button>
+          </div>`;}).join(""):`<div class="muted" style="text-align:center;margin:auto">No hay aplicaciones recientes abiertas</div>`}
+      </div>
+    </div>`;
+}
+
+// PLAY STORE
+function renderPlayStore(area){
+  const cats=["Todo","Seguridad","Social","Video","Navegador","Utilidades","S Pen","Sistema"];
+  const q=ui.playQuery.trim().toLowerCase();
+  const list=Object.values(APPS).filter(a=>a.id!=="play"&&(ui.playCat==="Todo"||a.cat===ui.playCat)&&(!q||a.label.toLowerCase().includes(q)||a.desc.toLowerCase().includes(q)));
+  area.innerHTML = `
+    <div class="app-view">
+      <div class="app-hdr">
+        <div class="row">${appIconHtml(APPS.play,true)}<div><h2>Play Store</h2><div class="muted">${esc(state.config.account.email)}</div></div></div>
+        <button class="btn sm green" onclick="window.open('https://play.google.com/store/apps','_blank','noopener')">Play Real</button>
+      </div>
+      <div class="app-body">
+        <input class="input" placeholder="Buscar WhatsApp, Telegram, CyberLab…" value="${esc(ui.playQuery)}" oninput="ui.playQuery=this.value;renderPlayStore(document.getElementById('screenArea'))"/>
+        <div class="chip-row">${cats.map(c=>`<button class="chip ${ui.playCat===c?"on":""}" onclick="ui.playCat='${c}';renderAll()">${c}</button>`).join("")}</div>
+        <div class="card" style="background:linear-gradient(135deg,#0f2942,#0b4f3f);color:#fff;border-color:rgba(34,211,238,.3)">
+          <div class="card-title">Añadir cualquier Web App al inicio</div>
+          <div class="muted" style="color:rgba(255,255,255,.78);margin-bottom:8px">Por seguridad del navegador no se instalan APKs reales, pero puedes añadir cualquier sitio web https:// como app.</div>
+          <button class="btn cyan sm" onclick="openAddWebAppModal()">+ Añadir URL</button>
+        </div>
+        ${state.customApps.length?`<div class="card"><div class="card-title">Tus Web Apps (${state.customApps.length})</div>${state.customApps.map(c=>`
+          <div class="between" style="padding:6px 0"><div style="min-width:0"><b>${esc(c.label)}</b><div class="muted" style="overflow:hidden;text-overflow:ellipsis">${esc(c.url)}</div></div>
+          <div class="row"><button class="btn sm green" onclick="openCustom('${esc(c.id)}')">Abrir</button><button class="btn sm danger" onclick="state.customApps=state.customApps.filter(x=>x.id!=='${esc(c.id)}');saveState();renderAll()">✕</button></div></div>`).join("")}</div>`:""}
+        ${list.map(a=>{
+          const inst=state.installed.includes(a.id);
+          return `<div class="card between">
+            <div class="row" style="min-width:0">${appIconHtml(a,true)}<div style="min-width:0"><b>${esc(a.label)}</b><div class="muted">${esc(a.cat)} • 4.8 ★</div></div></div>
+            <div class="row">
+              ${inst?`<button class="btn sm green" onclick="openApp('${a.id}')">Abrir</button>${!a.sys?`<button class="btn sm outline" onclick="state.installed=state.installed.filter(x=>x!=='${a.id}');saveState();toast('${esc(a.label)} desinstalada');renderAll()">Quitar</button>`:""}`
+              :`<button class="btn sm" onclick="state.installed.push('${a.id}');saveState();pushNotif('play','App instalada','${esc(a.label)} lista en tu inicio.');toast('${esc(a.label)} instalada');renderAll()">Instalar</button>`}
+            </div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>`;
+}
+function openAddWebAppModal(){
+  showModal(`<h3>Nueva Web App</h3>
+    <input id="mwName" class="input" placeholder="Nombre (ej: X, Notion)"/>
+    <input id="mwUrl" class="input" value="https://" placeholder="https://..."/>
+    <div class="between"><button class="btn outline" onclick="closeModal()">Cancelar</button>
+    <button class="btn cyan" onclick="addCustomWebApp()">Instalar</button></div>`);
+}
+function addCustomWebApp(){
+  const name=document.getElementById("mwName").value.trim();
+  const raw=document.getElementById("mwUrl").value.trim();
+  const u=safeUrl(raw);
+  if(!name||!isSafeHttp(u)||!raw.includes(".")) return toast("Ingresa nombre y URL http/https válida");
+  state.customApps.push({id:"w"+Date.now(),label:name.slice(0,18),url:u});
+  saveState(); closeModal(); toast(name+" añadida al inicio"); renderAll();
+}
+
+// BROWSER (Chrome, YouTube, Facebook, WhatsApp, Telegram...)
+function openUrlInChrome(raw){
+  const u=safeUrl(raw);
+  ui.webTabs[ui.webIdx]={...ui.webTabs[ui.webIdx],url:u,title:u.replace(/^https?:\/\//,"").split("/")[0]};
+  openApp("chrome");
+}
+function renderBrowser(area,app){
+  const isChrome=app.id==="chrome";
+  const tab=isChrome?ui.webTabs[ui.webIdx]:{url:app.url,title:app.label};
+  const online=state.config.wifi && !state.config.airplane;
+  const host=(()=>{try{return new URL(tab.url).host;}catch{return "";}})();
+  const blockedEmbed=/youtube|facebook|google|whatsapp|telegram|reddit|twitch|spotify|github|bbc/i.test(host);
+
+  area.innerHTML = `
+    <div class="app-view">
+      <div class="app-hdr" style="flex-direction:column;align-items:stretch;gap:6px;background:${isChrome?"var(--surf)":(app.id==="youtube"?"#cc0029":app.id==="facebook"?"#1877f2":app.id==="whatsapp"?"#128c7e":"var(--surf)")};color:${isChrome?"var(--fg)":"#fff"}">
+        <div class="row">
+          <b style="white-space:nowrap">${esc(app.label)}</b>
+          ${isChrome?`<input class="input" style="flex:1;padding:6px 10px" value="${esc(tab.url)}" onkeydown="if(event.key==='Enter')openUrlInChrome(this.value)"/>`:`<span class="muted" style="flex:1;color:rgba(255,255,255,.85);overflow:hidden;text-overflow:ellipsis">${esc(host)}</span>`}
+          <button class="btn sm cyan" onclick="window.open('${esc(tab.url)}','_blank','noopener')">Abrir real ↗</button>
+        </div>
+        ${isChrome?`<div class="chip-row">${[["Google","https://www.google.com"],["YouTube","https://m.youtube.com"],["Facebook","https://m.facebook.com"],["Wikipedia","https://es.m.wikipedia.org"],["Mapas","https://www.openstreetmap.org"]].map(([l,u])=>`<button class="chip" onclick="openUrlInChrome('${u}')">${l}</button>`).join("")}</div>`:""}
+      </div>
+      ${!online?`<div class="app-body" style="justify-content:center;align-items:center;text-align:center"><h3>Sin conexión virtual</h3><div class="muted">Wi-Fi apagado o modo avión activo.</div><button class="btn cyan" onclick="state.config.airplane=false;state.config.wifi=true;saveState();renderAll()">Activar Wi-Fi</button></div>`:`
+        ${blockedEmbed?`<div style="background:#172554;color:#fff;padding:8px 12px;font-size:11px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0">
+          <span>Algunos sitios (YouTube/Facebook/Google) bloquean verse dentro de un iframe en HTML local. Si sale en blanco, pulsa <b>Abrir real ↗</b>.</span>
+        </div>`:""}
+        <iframe class="web-frame" src="${esc(tab.url)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>`}
+    </div>`;
+}
+
+// CYBERLAB SANDBOX
+function analyzeFile(n){
+  const u=n.content.toUpperCase();
+  const finds=[]; let risk="SAFE"; let cat="Archivo normal";
+  if(u.includes("EICAR-STANDARD-ANTIVIRUS-TEST-FILE")){risk="HIGH";cat="Firma EICAR (Prueba estándar)";finds.push("Cadena oficial de prueba antivirus inofensiva EICAR.");}
+  if(u.includes("READ_SMS")&&u.includes("SYSTEM_ALERT_WINDOW")){risk="HIGH";cat="Permisos de Spyware (Demo)";finds.push("READ_SMS + RECORD_AUDIO + SYSTEM_ALERT_WINDOW + beacon HTTP 198.51.100.42.");}
+  if(u.includes("VERIFICACION-DEMO")||(u.includes("HTML")&&u.includes("URGENTE"))){if(risk==="SAFE")risk="MED";cat="Plantilla Phishing (Demo)";finds.push("Lenguaje de urgencia y enlace HTTP sin TLS.");}
+  if(u.includes("RANSOMWARE")||u.includes(".LOCKED")){risk="HIGH";cat="Nota de Rescate (Demo)";finds.push("Indicadores textuales típicos de ransomware (sin cifrado real).");}
+  if(!finds.length) finds.push("Sin firmas de laboratorio detectadas.");
+  return {node:n,risk,cat,finds,q:n.parent==="/home/cuarentena"};
+}
+function analyzeUrl(raw){
+  const t=String(raw||"").trim(), l=t.toLowerCase(), f=[]; let sc=0;
+  if(["javascript:","file:","content:","data:","vbscript:"].some(p=>l.startsWith(p))){sc+=3;f.push("Esquema peligroso detectado.");}
+  let host="",scheme="";
+  try{const u=new URL(l.includes("://")?t:"https://"+t);host=u.hostname;scheme=u.protocol;}catch{}
+  if(scheme==="http:"){sc+=1;f.push("Conexión sin HTTPS (texto plano).");}
+  if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host)){sc+=2;f.push("Usa dirección IP literal en vez de dominio.");}
+  if(host.includes("xn--")){sc+=2;f.push("Contiene punycode (posible homógrafo).");}
+  if(/login-|verify|verificacion|paypal-|whatsapp-|google-|reset|urgent/.test(l)){sc+=2;f.push("Palabras clave frecuentes en phishing.");}
+  if(/\.(zip|mov|tk|ml|ga|cf|invalid)$/.test(host)){sc+=1;f.push("TLD de alto riesgo o de demostración.");}
+  if(!f.length) f.push("Sin indicadores heurísticos evidentes.");
+  return {url:t,risk:sc>=3?"HIGH":sc>=1?"MED":"SAFE",finds:f};
+}
+function renderCyberLab(area){
+  const files=state.fs.filter(n=>!n.dir&&["/home/muestras_lab","/home/cuarentena","/home/descargas"].includes(n.parent));
+  const items=files.map(analyzeFile);
+  const alerts=items.filter(x=>!x.q&&x.risk!=="SAFE").length;
+  const rpt=analyzeUrl(ui.cyberUrl);
+
+  area.innerHTML = `
+    <div class="app-view">
+      <div class="app-hdr">
+        <div><h2>CyberLab Sandbox</h2><div class="muted" style="color:${alerts?"var(--amber)":"var(--green)"}">${alerts?alerts+" alertas en /home/muestras_lab":"Entorno limpio"}</div></div>
+        <span class="pill-tag t-safe mono">SEGURO</span>
+      </div>
+      <div class="tabs">
+        <button class="tab ${ui.cyberTab==="scan"?"on":""}" onclick="ui.cyberTab='scan';renderAll()">Escáner</button>
+        <button class="tab ${ui.cyberTab==="phish"?"on":""}" onclick="ui.cyberTab='phish';renderAll()">Phishing</button>
+        <button class="tab ${ui.cyberTab==="net"?"on":""}" onclick="ui.cyberTab='net';renderAll()">Red / Lab</button>
+      </div>
+      <div class="app-body">
+        <div class="muted card" style="padding:9px 11px">Sandbox educativo: analiza firmas EICAR, hashes SHA-256 reales, phishing y firewall simulado sin ejecutar malware real en tu equipo.</div>
+        ${ui.cyberTab==="scan"?`
+          <div class="row">
+            <button class="btn cyan" style="flex:1" onclick="runCyberScan()">${ui.cyberScanning?"Escaneando…":"Escanear VM"}</button>
+            <button class="btn outline" onclick="state.fs=state.fs.filter(n=>n.parent!=='/home/muestras_lab').concat(labSampleNodes());saveState();toast('Muestras regeneradas');renderAll()">↻</button>
+          </div>
+          ${items.map((it,i)=>`
+            <div class="card">
+              <div class="between"><b style="font-size:13px">${esc(it.node.name)}</b><span class="pill-tag ${it.q?"t-med":it.risk==="HIGH"?"t-high":it.risk==="MED"?"t-med":"t-safe"}">${it.q?"CUARENTENA":it.risk==="HIGH"?"ALTO":it.risk==="MED"?"MEDIO":"SEGURO"}</span></div>
+              <div class="muted">${esc(it.cat)} • ${esc(it.node.parent)}</div>
+              ${it.finds.map(f=>`<div style="font-size:11.5px;margin-top:4px">• ${esc(f)}</div>`).join("")}
+              <div class="mono" style="font-size:10px;color:var(--cyan);margin-top:4px" id="hash_${i}">SHA-256: calculando…</div>
+              <div class="row" style="margin-top:8px">
+                ${it.q?`<button class="btn sm outline" style="flex:1" onclick="moveFile('${esc(it.node.path)}','/home/muestras_lab')">Restaurar</button>`
+                :it.risk!=="SAFE"?`<button class="btn sm amber" style="flex:1" onclick="moveFile('${esc(it.node.path)}','/home/cuarentena')">Cuarentena</button>`:""}
+                <button class="btn sm danger" onclick="delNode('${esc(it.node.path)}');toast('Archivo eliminado');renderAll()">🗑</button>
+              </div>
+            </div>`).join("")}
+        `:ui.cyberTab==="phish"?`
+          <div class="card">
+            <div class="card-title">Inspector estático de URLs</div>
+            <input class="input" value="${esc(ui.cyberUrl)}" oninput="ui.cyberUrl=this.value" placeholder="Pega una URL sin abrirla"/>
+            <div class="row" style="margin-top:8px;flex-wrap:wrap">
+              <button class="chip" onclick="ui.cyberUrl='http://login-verificacion-demo.invalid/reset';renderAll()">Phishing demo</button>
+              <button class="chip" onclick="ui.cyberUrl='http://198.51.100.42/apk/update.apk';renderAll()">IP literal</button>
+              <button class="chip" onclick="ui.cyberUrl='https://es.wikipedia.org';renderAll()">Segura</button>
+            </div>
+            <button class="btn cyan" style="width:100%;margin-top:8px" onclick="renderAll()">Analizar indicadores</button>
+          </div>
+          <div class="card">
+            <div class="between"><b>Resultado</b><span class="pill-tag ${rpt.risk==="HIGH"?"t-high":rpt.risk==="MED"?"t-med":"t-safe"}">RIESGO ${rpt.risk==="HIGH"?"ALTO":rpt.risk==="MED"?"MEDIO":"SEGURO"}</span></div>
+            <div class="mono muted" style="margin:6px 0;word-break:break-all">${esc(rpt.url)}</div>
+            ${rpt.finds.map(f=>`<div style="font-size:12px">• ${esc(f)}</div>`).join("")}
+          </div>
+        `:`
+          <div class="card">
+            <div class="between"><div><b>Firewall estricto (simulado)</b><div class="muted">Bloquea beacons HTTP demo</div></div><div class="switch ${state.config.firewallStrict?"on":""}" onclick="state.config.firewallStrict=!state.config.firewallStrict;saveState();renderAll()"></div></div>
+            <button class="btn outline" style="width:100%;margin-top:10px" onclick="state.config.airplane=!state.config.airplane;saveState();renderAll()">${state.config.airplane?"Desactivar aislamiento":"Aislar VM (Modo Avión)"}</button>
+          </div>
+          ${[
+            ["chrome.vm → dns.google:443","DNS/TLS",false],
+            ["linterna.falsa → 198.51.100.42:8080","HTTP POST",true],
+            ["phishing.demo → login-verificacion-demo.invalid","HTTP GET",true],
+            ["youtube.web → m.youtube.com:443","HTTPS",false]
+          ].map(([dst,p,sus])=>{
+            const blk=state.config.airplane||(state.config.firewallStrict&&sus);
+            return `<div class="card between"><div style="min-width:0"><div class="mono" style="font-size:11px;overflow:hidden;text-overflow:ellipsis">${dst}</div><div class="muted">${p}</div></div><span class="pill-tag ${blk?"t-safe":sus?"t-high":"t-safe"}">${blk?"BLOQUEADO":sus?"ALERTA":"OK"}</span></div>`;
+          }).join("")}
+          <div class="card"><div class="card-title">Laboratorio real de malware</div><div class="muted" style="line-height:1.45">Una web o app normal no puede contener virus reales sin riesgo. Para tus prácticas usa PC con VirtualBox, QEMU o Android Studio Emulator (x86_64) con Snapshots y red Host-Only.</div></div>
+        `}
+      </div>
+    </div>`;
+  if(ui.cyberTab==="scan"){
+    items.forEach((it,i)=>{ sha256(it.node.content).then(h=>{const e=document.getElementById("hash_"+i);if(e)e.textContent="SHA-256: "+h.slice(0,28)+"…";}); });
+  }
+}
+function runCyberScan(){
+  ui.cyberScanning=true; renderAll();
+  setTimeout(()=>{ui.cyberScanning=false;toast("Escaneo completado");renderAll();},650);
+}
+function moveFile(path,destDir){
+  const n=getNode(path); if(!n) return;
+  const dest=destDir+"/"+n.name;
+  state.fs=state.fs.filter(x=>x.path!==path&&x.path!==dest);
+  state.fs.push({...n,path:dest,parent:destDir});
+  saveState(); toast("Movido a "+destDir); renderAll();
+}
+
+// TERMINAL
+function renderTerminal(area){
+  area.innerHTML = `
+    <div class="term">
+      <div class="app-hdr" style="background:#0f1723;border-color:#1e293b;color:#fff">
+        <span class="mono" style="font-size:12px">vm:${esc(term.cwd)}$</span>
+        <button class="btn sm outline" style="color:var(--cyan);border-color:#334155" onclick="term.lines=[];renderAll()">clear</button>
+      </div>
+      <div class="term-out" id="termOut">
+        ${term.lines.map(l=>`<div class="${l.k==="p"?"t-p":l.k==="e"?"t-e":l.k==="a"?"t-a":""}">${esc(l.t)}</div>`).join("")}
+      </div>
+      <div class="term-in">
+        <span class="t-p">$</span>
+        <input id="termCmd" placeholder="Escribe 'help'…" onkeydown="if(event.key==='Enter'){execTerm(this.value);this.value='';}"/>
+      </div>
+    </div>`;
+  const o=document.getElementById("termOut"); if(o) o.scrollTop=o.scrollHeight;
+  const i=document.getElementById("termCmd"); if(i) i.focus();
+}
+async function execTerm(raw){
+  const cmdLine=raw.trim(); if(!cmdLine) return;
+  term.lines.push({k:"p",t:`vm:${term.cwd}$ ${cmdLine}`});
+  const resolve=t=>t.startsWith("/")?normPath(t):normPath(term.cwd+"/"+t);
+  if(cmdLine.startsWith("echo ")&&cmdLine.includes(">")){
+    const idx=cmdLine.indexOf(">"),txt=cmdLine.slice(5,idx).trim().replace(/^"|"$/g,""),fp=cmdLine.slice(idx+1).trim();
+    if(writeFile(resolve(fp),txt)) term.lines.push({k:"o",t:`Escrito en ${resolve(fp)}`});
+    else term.lines.push({k:"e",t:`echo: no se pudo escribir '${fp}'`});
+    return renderAll();
+  }
+  const [cmd,...args]=cmdLine.split(/\s+/); const c=cmd.toLowerCase();
+  if(c==="clear"){term.lines=[];return renderAll();}
+  if(c==="help") term.lines.push({k:"a",t:"ls, cd, pwd, mkdir, touch, echo txt > f, cat, rm, sha256, scan, sim, ifconfig, firewall [on|off], calc, battery, setpin, neofetch, free, df, ps, date, uptime, whoami, uname -a, reboot, clear"});
+  else if(c==="pwd") term.lines.push({k:"o",t:term.cwd});
+  else if(c==="whoami") term.lines.push({k:"o",t:"usuario@movilvm"});
+  else if(c==="uname") term.lines.push({k:"o",t:args.includes("-a")?"MovilOS s25ultra-vm 6.6.12-vm arm64-v8a VirtualPhone":"MovilOS"});
+  else if(c==="date") term.lines.push({k:"o",t:new Date().toLocaleString("es-ES")});
+  else if(c==="uptime") term.lines.push({k:"o",t:`Activo ${Math.floor(uptimeSec/60)}m ${uptimeSec%60}s | CPU ${tel.cpu}% | ${tel.temp}°C`});
+  else if(c==="free") term.lines.push({k:"o",t:`RAM total: ${tel.ramTotal}MB | usada: ${tel.ram}MB | libre: ${tel.ramTotal-tel.ram}MB`});
+  else if(c==="df") term.lines.push({k:"o",t:`/localStorage  512G  14.2G  497.8G  3%  /`});
+  else if(c==="ps") term.lines.push({k:"o",t:["1 init","14 oneui.shell","28 vfs.daemon",...openApps.map((a,i)=>`${100+i*7} app.${a}`)].join("\n")});
+  else if(c==="ls"){
+    const t=args[0]?resolve(args[0]):term.cwd; const n=getNode(t);
+    if(!n) term.lines.push({k:"e",t:`ls: '${t}' no existe`});
+    else if(!n.dir) term.lines.push({k:"o",t:n.name});
+    else listDir(t).forEach(x=>term.lines.push({k:x.dir?"a":"o",t:x.name+(x.dir?"/":` (${x.content.length} B)`)}));
+  }else if(c==="cd"){
+    const t=args[0]?resolve(args[0]):"/home"; const n=getNode(t);
+    if(n&&n.dir) term.cwd=t; else term.lines.push({k:"e",t:`cd: '${t}' no es carpeta`});
+  }else if(c==="mkdir"){
+    if(args[0]&&mkDir(resolve(args[0]))) term.lines.push({k:"o",t:"Carpeta creada"}); else term.lines.push({k:"e",t:"mkdir: ruta inválida"});
+  }else if(c==="touch"){
+    if(args[0]&&writeFile(resolve(args[0]),getNode(resolve(args[0]))?.content||"")) term.lines.push({k:"o",t:"Archivo listo"}); else term.lines.push({k:"e",t:"touch: ruta inválida"});
+  }else if(c==="cat"){
+    const n=args[0]?getNode(resolve(args[0])):null;
+    if(!n||n.dir) term.lines.push({k:"e",t:"cat: archivo no válido"}); else term.lines.push({k:"o",t:n.content||"(vacío)"});
+  }else if(c==="rm"){
+    if(args[0]&&delNode(resolve(args[0]))) term.lines.push({k:"o",t:"Eliminado"}); else term.lines.push({k:"e",t:"rm: ruta protegida o inválida"});
+  }else if(c==="sha256"){
+    const n=args[0]?getNode(resolve(args[0])):null;
+    if(!n||n.dir) term.lines.push({k:"e",t:"sha256: indica un archivo válido"});
+    else term.lines.push({k:"a",t:(await sha256(n.content))+"  "+n.name});
+  }else if(c==="scan"){
+    const t=args[0]?resolve(args[0]):"/home/muestras_lab"; const list=listDir(t).filter(x=>!x.dir);
+    let cnt=0; list.forEach(f=>{const r=analyzeFile(f);if(r.risk!=="SAFE")cnt++;term.lines.push({k:r.risk==="SAFE"?"o":"e",t:`[${r.risk}] ${f.name} — ${r.cat}`});});
+    term.lines.push({k:"a",t:`Resumen: ${cnt} alerta(s) educativa(s) en ${t}`});
+  }else if(c==="sim"){
+    term.lines.push({k:"a",t:`eSIM 1 (${state.config.simActive?"ACTIVA":"OFF"}) • ${state.config.account.phone} • ICCID ${state.config.simIccid}`});
+  }else if(c==="ifconfig"){
+    term.lines.push({k:"a",t:`wlanVM0: inet 10.25.0.14 (${state.config.wifi&&!state.config.airplane?"UP":"DOWN"})`});
+    term.lines.push({k:"o",t:`tunVM0: FIREWALL_${state.config.firewallStrict?"STRICT":"STANDARD"} inet 192.0.2.1`});
+  }else if(c==="firewall"){
+    if(args[0]==="on"){state.config.firewallStrict=true;saveState();term.lines.push({k:"o",t:"Firewall estricto ON"});}
+    else if(args[0]==="off"){state.config.firewallStrict=false;saveState();term.lines.push({k:"o",t:"Firewall estándar OFF"});}
+    else term.lines.push({k:"a",t:`Firewall: ${state.config.firewallStrict?"ON":"OFF"} (usa firewall on|off)`});
+  }else if(c==="calc"){
+    const r=evalMath(args.join(" ")); term.lines.push({k:r.ok?"a":"e",t:r.ok?"= "+r.val:"Error: "+r.err});
+  }else if(c==="battery"){
+    const v=parseInt(args[0],10);
+    if(v>=1&&v<=100){state.config.battery=v;saveState();term.lines.push({k:"o",t:`Batería: ${v}%`});}
+    else term.lines.push({k:"o",t:`Batería: ${state.config.battery}%`});
+  }else if(c==="setpin"){
+    if(/^\d{4}$/.test(args[0]||"")){state.config.pinCode=args[0];state.config.pinEnabled=true;saveState();term.lines.push({k:"o",t:"PIN actualizado"});}
+    else term.lines.push({k:"e",t:"Usa 4 dígitos"});
+  }else if(c==="neofetch"){
+    term.lines.push({k:"a",t:`${state.config.deviceName} | One UI 7 / MovilOS 1.0 | Kernel 6.6.12-vm | RAM ${tel.ram}/${tel.ramTotal}MB | Bat ${state.config.battery}%`});
+  }else if(c==="reboot"){ return startBoot(); }
+  else term.lines.push({k:"e",t:`Comando no encontrado: ${cmd}`});
+  term.lines=term.lines.slice(-140);
+  renderAll();
+}
+
+// FILES
+function renderFiles(area){
+  if(ui.filesOpen){
+    const n=getNode(ui.filesOpen);
+    if(!n){ui.filesOpen=null;return renderFiles(area);}
+    area.innerHTML = `
+      <div class="app-view">
+        <div class="app-hdr"><button class="btn sm outline" onclick="ui.filesOpen=null;renderAll()">←</button><h2>${esc(n.name)}</h2><button class="btn sm cyan" onclick="writeFile('${esc(n.path)}',document.getElementById('fEd').value);toast('Archivo guardado');ui.filesOpen=null;renderAll()">Guardar</button></div>
+        <div class="app-body"><textarea id="fEd" class="input mono" style="flex:1;min-height:260px">${esc(n.content)}</textarea></div>
+      </div>`;
+    return;
+  }
+  const items=listDir(ui.filesPath);
+  const up=ui.filesPath==="/"?"/":(ui.filesPath.slice(0,ui.filesPath.lastIndexOf("/"))||"/");
+  area.innerHTML = `
+    <div class="app-view">
+      <div class="app-hdr">
+        <div class="row">${ui.filesPath!=="/"?`<button class="btn sm outline" onclick="ui.filesPath='${esc(up)}';renderAll()">↑</button>`:""}<h2>Archivos</h2></div>
+        <div class="row"><button class="btn sm outline" onclick="newFsPrompt(true)">+ Carpeta</button><button class="btn sm cyan" onclick="newFsPrompt(false)">+ Archivo</button></div>
+      </div>
+      <div class="app-body">
+        <div class="muted mono">${esc(ui.filesPath)}</div>
+        ${items.map(x=>`<div class="card between" style="cursor:pointer" onclick="${x.dir?`ui.filesPath='${esc(x.path)}';renderAll()`:`ui.filesOpen='${esc(x.path)}';renderAll()`}">
+          <div class="row"><span>${x.dir?"📁":"📄"}</span><div><b>${esc(x.name)}</b><div class="muted">${x.dir?"Carpeta":x.content.length+" B"}</div></div></div>
+          ${x.path!=="/home"?`<button class="btn sm danger" onclick="event.stopPropagation();delNode('${esc(x.path)}');renderAll()">✕</button>`:""}
+        </div>`).join("")||`<div class="muted" style="text-align:center;padding:20px">Carpeta vacía</div>`}
+      </div>
+    </div>`;
+}
+function newFsPrompt(isDir){
+  showModal(`<h3>Nueva ${isDir?"carpeta":"archivo"}</h3><input id="fsName" class="input" placeholder="${isDir?"proyectos":"nota.txt"}"/><div class="between"><button class="btn outline" onclick="closeModal()">Cancelar</button><button class="btn cyan" onclick="const v=document.getElementById('fsName').value.trim();if(v){${isDir?"mkDir":"writeFile"}(normPath(ui.filesPath+'/'+v),'');closeModal();renderAll()}">Crear</button></div>`);
+}
+
+// NOTES
+function renderNotes(area){
+  const q=ui.noteQuery.trim().toLowerCase();
+  const list=[...state.notes].filter(n=>!q||n.title.toLowerCase().includes(q)||n.body.toLowerCase().includes(q)).sort((a,b)=>(b.pinned-a.pinned)||b.ts-a.ts);
+  area.innerHTML = `
+    <div class="app-view">
+      <div class="app-hdr"><h2>Notas</h2><button class="btn sm cyan" onclick="editNoteModal()">+ Nueva</button></div>
+      <div class="app-body">
+        <input class="input" placeholder="Buscar notas…" value="${esc(ui.noteQuery)}" oninput="ui.noteQuery=this.value;renderNotes(document.getElementById('screenArea'))"/>
+        ${list.map(n=>`<div class="card" style="background:${esc(n.color||"#1e293b")};color:#fff;cursor:pointer" onclick="editNoteModal(${n.id})">
+          <div class="between"><b>${n.pinned?"📌 ":""}${esc(n.title)}</b><button class="btn sm danger" onclick="event.stopPropagation();state.notes=state.notes.filter(x=>x.id!==${n.id});saveState();renderAll()">✕</button></div>
+          <div style="font-size:12px;opacity:.88;white-space:pre-wrap;margin-top:4px">${esc(n.body)}</div>
+        </div>`).join("")}
+      </div>
+    </div>`;
+}
+function editNoteModal(id){
+  const n=state.notes.find(x=>x.id===id)||{title:"",body:"",color:"#0e3a4a",pinned:false};
+  showModal(`<h3>${id?"Editar nota":"Nueva nota"}</h3>
+    <input id="ntTitle" class="input" placeholder="Título" value="${esc(n.title)}"/>
+    <textarea id="ntBody" class="input" rows="5" placeholder="Escribe tu nota…">${esc(n.body)}</textarea>
+    <div class="row">${["#1e293b","#0e3a4a","#0c3b2e","#452e0c","#2e1a47"].map(c=>`<button class="swatch" style="background:${c}" onclick="document.getElementById('ntColor').value='${c}'"></button>`).join("")}</div>
+    <input type="hidden" id="ntColor" value="${esc(n.color)}"/>
+    <label class="row muted"><input id="ntPin" type="checkbox" ${n.pinned?"checked":""}/> Fijar arriba</label>
+    <div class="between"><button class="btn outline" onclick="closeModal()">Cancelar</button><button class="btn cyan" onclick="saveNoteItem(${id||0})">Guardar</button></div>`);
+}
+function saveNoteItem(id){
+  const title=document.getElementById("ntTitle").value.trim()||"Sin título";
+  const body=document.getElementById("ntBody").value;
+  const color=document.getElementById("ntColor").value;
+  const pinned=document.getElementById("ntPin").checked;
+  if(id){ const idx=state.notes.findIndex(x=>x.id===id); if(idx>=0) state.notes[idx]={...state.notes[idx],title,body,color,pinned,ts:Date.now()}; }
+  else state.notes.unshift({id:Date.now(),title,body,color,pinned,ts:Date.now()});
+  saveState(); closeModal(); renderAll();
+}
+
+// CALCULATOR
+function renderCalc(area){
+  const keys=["C","⌫","(",")","7","8","9","÷","4","5","6","×","1","2","3","-","0",".","^","+","%","00",".","="];
+  keys[22]="000";
+  area.innerHTML = `
+    <div class="app-view">
+      <div class="calc-disp">
+        <div class="calc-expr">${esc(calc.expr||" ")}</div>
+        <div class="calc-res" style="color:${calc.err?"var(--rose)":"var(--fg)"}">${esc(calc.err||calc.prev)}</div>
+      </div>
+      <div class="calc-grid">
+        ${keys.map(k=>`<button class="ck ${k==="="?"eq":["÷","×","-","+","^","%","C","⌫","(",")"].includes(k)?"op":""}" onclick="calcTap('${k}')">${k}</button>`).join("")}
+      </div>
+    </div>`;
+}
+function calcTap(k){
+  calc.err="";
+  if(k==="C"){calc.expr="";calc.prev="0";}
+  else if(k==="⌫"){calc.expr=calc.expr.slice(0,-1);const r=evalMath(calc.expr);if(r.ok)calc.prev=r.val;}
+  else if(k==="="){const r=evalMath(calc.expr);if(r.ok){calc.hist.unshift(`${calc.expr} = ${r.val}`);calc.expr=r.val;calc.prev=r.val;}else calc.err=r.err;}
+  else{calc.expr+=k;const r=evalMath(calc.expr);if(r.ok)calc.prev=r.val;}
+  renderAll();
+}
+
+// CLOCK
+function renderClock(area){
+  area.innerHTML = `
+    <div class="app-view">
+      <div class="app-hdr"><h2>Reloj</h2><span class="mono muted">${fmtTime()}</span></div>
+      <div class="app-body">
+        <div class="card">
+          <div class="card-title">Alarmas <button class="btn sm cyan" onclick="addAlarmModal()">+ Alarma</button></div>
+          ${state.alarms.map(a=>`<div class="between" style="padding:6px 0"><div><b class="mono" style="font-size:18px">${String(a.hour).padStart(2,"0")}:${String(a.min).padStart(2,"0")}</b><div class="muted">${esc(a.label)}</div></div><div class="row"><div class="switch ${a.on?"on":""}" onclick="toggleAlarm(${a.id})"></div><button class="btn sm danger" onclick="state.alarms=state.alarms.filter(x=>x.id!==${a.id});saveState();renderAll()">✕</button></div></div>`).join("")}
+        </div>
+        <div class="card" style="text-align:center">
+          <div class="card-title">Temporizador</div>
+          <div class="mono" style="font-size:32px;font-weight:700;margin:8px 0" id="tmDisp">${fmtDur(timerState.rem)}</div>
+          <div class="row" style="justify-content:center">
+            <button class="btn sm outline" onclick="setTimer(30)">30s</button>
+            <button class="btn sm outline" onclick="setTimer(60)">1m</button>
+            <button class="btn sm outline" onclick="setTimer(300)">5m</button>
+          </div>
+          <div class="row" style="margin-top:10px;justify-content:center">
+            <button class="btn cyan" onclick="toggleTimer()">${timerState.running?"Pausar":"Iniciar"}</button>
+            <button class="btn outline" onclick="resetTimer()">Reset</button>
+          </div>
+        </div>
+        <div class="card" style="text-align:center">
+          <div class="card-title">Cronómetro</div>
+          <div class="mono" style="font-size:28px;font-weight:700;margin:8px 0" id="swDisp">${fmtSw(swState.ms)}</div>
+          <div class="row" style="justify-content:center">
+            <button class="btn cyan" onclick="toggleSw()">${swState.running?"Pausar":"Iniciar"}</button>
+            <button class="btn outline" onclick="if(swState.ms){swState.laps.unshift(swState.ms);renderAll()}">Vuelta</button>
+            <button class="btn outline" onclick="resetSw()">Reset</button>
+          </div>
+          ${swState.laps.slice(0,5).map((l,i)=>`<div class="muted mono" style="margin-top:4px">#${swState.laps.length-i}  ${fmtSw(l)}</div>`).join("")}
+        </div>
+      </div>
+    </div>`;
+}
+function addAlarmModal(){
+  showModal(`<h3>Nueva alarma</h3><input id="alTime" class="input" type="time" value="09:00"/><input id="alLbl" class="input" placeholder="Etiqueta"/><div class="between"><button class="btn outline" onclick="closeModal()">Cancelar</button><button class="btn cyan" onclick="const[h,m]=document.getElementById('alTime').value.split(':').map(Number);state.alarms.push({id:Date.now(),hour:h||0,min:m||0,label:document.getElementById('alLbl').value.trim()||'Alarma',on:true});saveState();closeModal();renderAll()">Guardar</button></div>`);
+}
+function toggleAlarm(id){const a=state.alarms.find(x=>x.id===id);if(a){a.on=!a.on;saveState();renderAll();}}
+function setTimer(s){clearInterval(timerState.iv);timerState.running=false;timerState.total=s;timerState.rem=s;renderAll();}
+function toggleTimer(){
+  if(timerState.running){clearInterval(timerState.iv);timerState.running=false;return renderAll();}
+  if(timerState.rem<=0) timerState.rem=timerState.total;
+  timerState.running=true; renderAll();
+  timerState.iv=setInterval(()=>{
+    timerState.rem--; const d=document.getElementById("tmDisp"); if(d) d.textContent=fmtDur(Math.max(0,timerState.rem));
+    if(timerState.rem<=0){clearInterval(timerState.iv);timerState.running=false;playTone(880,660,300);toast("¡Temporizador finalizado!");renderAll();}
+  },1000);
+}
+function resetTimer(){clearInterval(timerState.iv);timerState.running=false;timerState.rem=timerState.total;renderAll();}
+function fmtSw(ms){const cs=Math.floor((ms%1000)/10),s=Math.floor(ms/1000)%60,m=Math.floor(ms/60000);return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}.${String(cs).padStart(2,"0")}`;}
+function toggleSw(){
+  if(swState.running){clearInterval(swState.iv);swState.running=false;return renderAll();}
+  swState.running=true; swState.start=Date.now()-swState.ms; renderAll();
+  swState.iv=setInterval(()=>{swState.ms=Date.now()-swState.start;const d=document.getElementById("swDisp");if(d)d.textContent=fmtSw(swState.ms);},40);
+}
+function resetSw(){clearInterval(swState.iv);swState.running=false;swState.ms=0;swState.laps=[];renderAll();}
+
+// PHONE
+function renderPhone(area){
+  if(activeCall){
+    area.innerHTML=`<div class="app-view" style="align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px">
+      <div class="app-icon" style="width:82px;height:82px;border-radius:50%;font-size:34px;background:linear-gradient(135deg,#10b981,#047857)">📞</div>
+      <h2>${esc(activeCall.name)}</h2><div class="muted">${esc(activeCall.phone)}</div>
+      <div class="mono" style="color:var(--green);font-size:20px">${activeCall.connected?fmtDur(activeCall.sec):"Llamando…"}</div>
+      <button class="btn danger" style="padding:14px 36px;border-radius:28px" onclick="endCall()">Colgar</button>
+    </div>`;
+    return;
+  }
+  area.innerHTML = `
+    <div class="app-view">
+      <div class="app-hdr"><h2>Teléfono</h2><span class="muted">${state.config.simActive?"eSIM 5G":"Sin SIM"}</span></div>
+      <div class="tabs">
+        <button class="tab ${ui.phoneTab==="dial"?"on":""}" onclick="ui.phoneTab='dial';renderAll()">Teclado</button>
+        <button class="tab ${ui.phoneTab==="contacts"?"on":""}" onclick="ui.phoneTab='contacts';renderAll()">Contactos</button>
+        <button class="tab ${ui.phoneTab==="logs"?"on":""}" onclick="ui.phoneTab='logs';renderAll()">Historial</button>
+      </div>
+      <div class="app-body">
+        ${ui.phoneTab==="dial"?`
+          <div class="dial-num">${esc(ui.dialNum||" ")}</div>
+          <div class="dial-grid">${["1","2","3","4","5","6","7","8","9","*","0","#"].map(d=>`<button class="dk" onclick="dialTap('${d}')">${d}</button>`).join("")}</div>
+          <div class="row" style="justify-content:center;margin-top:6px">
+            <button class="btn green" style="padding:12px 34px;border-radius:28px" onclick="startCall(ui.dialNum)">📞 Llamar</button>
+            <button class="btn outline" onclick="ui.dialNum=ui.dialNum.slice(0,-1);renderAll()">⌫</button>
+          </div>
+          <div class="muted" style="text-align:center">Número local virtual: ${esc(state.config.account.phone)}</div>
+        `:ui.phoneTab==="contacts"?`
+          <button class="btn cyan sm" onclick="addContactModal()">+ Nuevo contacto</button>
+          ${state.contacts.map(c=>`<div class="card between"><div><b>${esc(c.name)}</b><div class="muted">${esc(c.phone)} • ${esc(c.role)}</div></div><button class="btn sm green" onclick="startCall('${esc(c.phone)}','${esc(c.name)}')">📞</button></div>`).join("")}
+        `:`
+          ${state.callLogs.length?state.callLogs.map(l=>`<div class="card between"><div><b>${esc(l.name)}</b><div class="muted">${esc(l.phone)} • ${fmtDur(l.sec)}</div></div><button class="btn sm green" onclick="startCall('${esc(l.phone)}','${esc(l.name)}')">📞</button></div>`).join(""):`<div class="muted" style="text-align:center;padding:24px">Sin llamadas recientes</div>`}
+        `}
+      </div>
+    </div>`;
+}
+function dialTap(d){const f=DTMF[d];if(f)playTone(f[0],f[1],80);ui.dialNum+=d;renderAll();}
+function startCall(num,name){
+  const clean=String(num||"").trim(); if(!clean) return toast("Marca un número");
+  if(state.config.airplane||!state.config.simActive) return toast("Activa la eSIM virtual y desactiva modo avión");
+  const c=state.contacts.find(x=>x.phone===clean);
+  activeCall={phone:clean,name:name||c?.name||clean,connected:false,sec:0};
+  clearInterval(callTimer); renderAll();
+  setTimeout(()=>{if(!activeCall)return;activeCall.connected=true;renderAll();callTimer=setInterval(()=>{if(!activeCall)return;activeCall.sec++;renderAll();},1000);},1200);
+}
+function endCall(){
+  clearInterval(callTimer);
+  if(activeCall){state.callLogs.unshift({...activeCall});state.callLogs=state.callLogs.slice(0,25);saveState();}
+  activeCall=null; renderAll();
+}
+function addContactModal(){
+  showModal(`<h3>Nuevo contacto</h3><input id="ctN" class="input" placeholder="Nombre"/><input id="ctP" class="input" placeholder="Número"/><div class="between"><button class="btn outline" onclick="closeModal()">Cancelar</button><button class="btn cyan" onclick="const n=document.getElementById('ctN').value.trim(),p=document.getElementById('ctP').value.trim();if(n&&p){state.contacts.push({id:Date.now(),name:n,phone:p,role:'Móvil',echo:false});saveState();closeModal();renderAll()}">Guardar</button></div>`);
+}
+
+// MESSAGES
+function renderMessages(area){
+  if(ui.activeThread){
+    const msgs=state.messages.filter(m=>m.thread===ui.activeThread);
+    const title=msgs[0]?.title||ui.activeThread;
+    area.innerHTML=`<div class="app-view">
+      <div class="app-hdr"><button class="btn sm outline" onclick="ui.activeThread=null;renderAll()">←</button><h2>${esc(title)}</h2><span></span></div>
+      <div class="app-body" id="msgList">${msgs.map(m=>`<div class="bubble ${m.out?"out":"in"}">${esc(m.body)}</div>`).join("")}</div>
+      <div class="row" style="padding:8px;background:var(--surf);border-top:1px solid var(--surf3)">
+        <input id="msgIn" class="input" placeholder="Escribe un SMS…" onkeydown="if(event.key==='Enter')sendMsg('${esc(ui.activeThread)}','${esc(title)}')"/>
+        <button class="btn cyan" onclick="sendMsg('${esc(ui.activeThread)}','${esc(title)}')">➤</button>
+      </div>
+    </div>`;
+    const ml=document.getElementById("msgList");if(ml)ml.scrollTop=ml.scrollHeight;
+    return;
+  }
+  const map={}; state.messages.forEach(m=>{map[m.thread]=m;});
+  const threads=Object.values(map).sort((a,b)=>b.ts-a.ts);
+  area.innerHTML=`<div class="app-view">
+    <div class="app-hdr"><h2>Mensajes</h2><button class="btn sm cyan" onclick="simulateOtp()">Simular OTP</button></div>
+    <div class="app-body">
+      ${threads.map(t=>`<div class="card" style="cursor:pointer" onclick="ui.activeThread='${esc(t.thread)}';renderAll()"><b>${esc(t.title)}</b><div class="muted" style="margin-top:3px">${esc(t.body)}</div></div>`).join("")}
+    </div>
+  </div>`;
+}
+function sendMsg(thread,title){
+  const el=document.getElementById("msgIn"); const body=el?.value.trim(); if(!body) return;
+  state.messages.push({id:Date.now(),thread,title,body,out:true,ts:Date.now()}); saveState(); renderAll();
+  if(thread==="555-0100"){
+    setTimeout(()=>{
+      const r=`Eco VM verificado: "${body}" (${body.length} caracteres)`;
+      state.messages.push({id:Date.now()+1,thread,title,body:r,out:false,ts:Date.now()});
+      pushNotif("messages",title,r); saveState(); renderAll();
+    },550);
+  }
+}
+
+// S PEN CANVAS
+let spenColor="#22d3ee", spenWidth=4, spenStrokes=[];
+function renderSPen(area){
+  area.innerHTML=`<div class="app-view">
+    <div class="app-hdr"><h2>S Pen</h2><div class="row">
+      <button class="btn sm outline" onclick="spenStrokes.pop();redrawSPen()">↶</button>
+      <button class="btn sm outline" onclick="spenStrokes=[];redrawSPen()">Limpiar</button>
+      <button class="btn sm cyan" onclick="state.notes.unshift({id:Date.now(),title:'Boceto S Pen',body:'Guardado desde S Pen ('+spenStrokes.length+' trazos).',color:'#452e0c',pinned:true,ts:Date.now()});saveState();toast('Guardado en Notas')">Guardar</button>
+    </div></div>
+    <div class="row" style="padding:8px 12px;background:var(--surf);border-bottom:1px solid var(--surf3);justify-content:space-between">
+      <div class="row">${["#22d3ee","#e5c07b","#34d399","#fb7185","#ffffff","#0e1525"].map(c=>`<button class="swatch ${spenColor===c?"on":""}" style="background:${c}" onclick="spenColor='${c}';renderSPenPalette()"></button>`).join("")}</div>
+      <input type="range" min="2" max="18" value="${spenWidth}" style="width:90px" oninput="spenWidth=+this.value"/>
+    </div>
+    <div class="spen-wrap"><canvas id="spenCanvas"></canvas></div>
+  </div>`;
+  const cv=document.getElementById("spenCanvas");
+  const rect=cv.parentElement.getBoundingClientRect();
+  cv.width=Math.max(300,rect.width); cv.height=Math.max(300,rect.height);
+  let drawing=false, cur=null;
+  const pos=e=>{const r=cv.getBoundingClientRect();const p=e.touches?e.touches[0]:e;return {x:p.clientX-r.left,y:p.clientY-r.top};};
+  const start=e=>{e.preventDefault();drawing=true;cur={c:spenColor,w:spenWidth,pts:[pos(e)]};spenStrokes.push(cur);};
+  const move=e=>{if(!drawing)return;e.preventDefault();cur.pts.push(pos(e));redrawSPen();};
+  const end=()=>{drawing=false;cur=null;};
+  cv.onpointerdown=start; cv.onpointermove=move; cv.onpointerup=end; cv.onpointerleave=end;
+  redrawSPen();
+}
+function renderSPenPalette(){
+  document.querySelectorAll(".swatch").forEach(b=>{b.classList.toggle("on",b.getAttribute("onclick").includes(`'${spenColor}'`));});
+}
+function redrawSPen(){
+  const cv=document.getElementById("spenCanvas"); if(!cv) return;
+  const ctx=cv.getContext("2d"); ctx.fillStyle="#0e1525"; ctx.fillRect(0,0,cv.width,cv.height);
+  spenStrokes.forEach(s=>{
+    if(s.pts.length<1)return;
+    ctx.strokeStyle=s.c; ctx.lineWidth=s.w; ctx.lineCap="round"; ctx.lineJoin="round";
+    ctx.beginPath(); ctx.moveTo(s.pts[0].x,s.pts[0].y);
+    for(let i=1;i<s.pts.length;i++) ctx.lineTo(s.pts[i].x,s.pts[i].y);
+    ctx.stroke();
+  });
+}
+
+// SETTINGS
+function renderSettings(area){
+  const c=state.config;
+  area.innerHTML=`<div class="app-view">
+    <div class="app-hdr"><h2>Ajustes • One UI 7</h2></div>
+    <div class="app-body">
+      <div class="card">
+        <div class="card-title">Cuenta y Chip eSIM virtual</div>
+        <div class="info-row"><span class="muted">Titular</span><span>${esc(c.account.name)}</span></div>
+        <div class="info-row"><span class="muted">Correo</span><span>${esc(c.account.email)}</span></div>
+        <div class="info-row"><span class="muted">Chip / eSIM</span><span>${c.simActive?"eSIM 1 • 5G Activa":"Apagada"}</span></div>
+        <div class="info-row"><span class="muted">Número virtual</span><span>${esc(c.account.phone)}</span></div>
+        <div class="between" style="padding:8px 0"><span>eSIM virtual instalada</span><div class="switch ${c.simActive?"on":""}" onclick="c=state.config;state.config.simActive=!state.config.simActive;saveState();renderAll()"></div></div>
+        <div class="row">
+          <button class="btn sm outline" style="flex:1" onclick="genPhone()">Nuevo número</button>
+          <button class="btn sm cyan" style="flex:1" onclick="simulateOtp()">Simular OTP</button>
+          <button class="btn sm outline" onclick="editAccountModal()">Editar</button>
+        </div>
+        <div class="muted" style="margin-top:6px">El chip y número son virtuales locales para pruebas (WhatsApp/Telegram reales requieren SIM de operadora).</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pantalla y apariencia</div>
+        <div class="between" style="padding:6px 0"><span>Tema oscuro</span><div class="switch ${c.darkMode?"on":""}" onclick="state.config.darkMode=!state.config.darkMode;saveState();renderAll()"></div></div>
+        <div class="between" style="padding:6px 0"><span>Marco físico S25 Ultra</span><div class="switch ${c.bezel?"on":""}" onclick="state.config.bezel=!state.config.bezel;saveState();renderChrome()"></div></div>
+        <div class="muted" style="margin-top:6px">Brillo (${Math.round(c.brightness*100)}%)</div>
+        <input type="range" min="0.25" max="1" step="0.01" value="${c.brightness}" style="width:100%" oninput="state.config.brightness=+this.value;applyTheme();saveState()"/>
+        <div class="row" style="margin-top:10px">${WALLPAPERS.map(w=>`<button style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px" onclick="state.config.wallpaper='${w.key}';saveState();renderAll()"><span class="${w.cls}" style="width:100%;height:58px;border-radius:10px;border:${c.wallpaper===w.key?"2px solid var(--cyan)":"1px solid var(--line)"}"></span><small class="muted">${w.label}</small></button>`).join("")}</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Hardware y seguridad</div>
+        <div class="muted">Batería virtual (${c.battery}%)</div>
+        <input type="range" min="5" max="100" value="${c.battery}" style="width:100%" oninput="state.config.battery=+this.value;saveState();renderChrome()"/>
+        <div class="between" style="padding:6px 0"><span>Simular carga</span><div class="switch ${c.charging?"on":""}" onclick="state.config.charging=!state.config.charging;saveState();renderAll()"></div></div>
+        <div class="between" style="padding:6px 0"><span>Bloqueo con PIN (1234)</span><div class="switch ${c.pinEnabled?"on":""}" onclick="state.config.pinEnabled=!state.config.pinEnabled;saveState();renderAll()"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Snapshots de la VM <button class="btn sm cyan" onclick="createSnapshot('Punto '+(state.snapshots.length+1))">+ Guardar</button></div>
+        ${state.snapshots.map(s=>`<div class="between" style="padding:6px 0"><div><b>${esc(s.label)}</b><div class="muted">${esc(s.summary)}</div></div><div class="row"><button class="btn sm outline" onclick="restoreSnapshot(${s.id})">↻</button><button class="btn sm danger" onclick="state.snapshots=state.snapshots.filter(x=>x.id!==${s.id});saveState();renderAll()">✕</button></div></div>`).join("")||`<div class="muted">Aún no hay snapshots guardados.</div>`}
+      </div>
+      <div class="card">
+        <div class="info-row" style="cursor:pointer" onclick="devTap()"><span class="muted">Compilación</span><span>VM.2026.1${c.devMode?" (Dev)":""}</span></div>
+        <button class="btn danger" style="width:100%;margin-top:8px" onclick="factoryReset()">Restablecer VM de fábrica</button>
+      </div>
+    </div>
+  </div>`;
+}
+function genPhone(){
+  const p=`+52 55 ${Math.floor(1000+Math.random()*9000)}-${Math.floor(1000+Math.random()*9000)}`;
+  state.config.account.phone=p; saveState(); toast("Nuevo número: "+p); renderAll();
+}
+function simulateOtp(){
+  if(!state.config.simActive||state.config.airplane) return toast("Activa la eSIM virtual y quita modo avión");
+  const code=Math.floor(100000+Math.random()*900000);
+  const body=`[SIMULADO] Tu código OTP para ${state.config.account.phone} es: ${code}`;
+  state.messages.push({id:Date.now(),thread:"eSIM-OTP",title:"eSIM Virtual • Códigos",body,out:false,ts:Date.now()});
+  pushNotif("messages","eSIM Virtual • OTP","Código: "+code); saveState(); toast("OTP simulado enviado a Mensajes"); renderAll();
+}
+function editAccountModal(){
+  const a=state.config.account;
+  showModal(`<h3>Editar perfil y SIM</h3>
+    <input id="acN" class="input" value="${esc(a.name)}" placeholder="Nombre"/>
+    <input id="acE" class="input" value="${esc(a.email)}" placeholder="Correo"/>
+    <input id="acP" class="input" value="${esc(a.phone)}" placeholder="Número virtual"/>
+    <div class="between"><button class="btn outline" onclick="closeModal()">Cancelar</button><button class="btn cyan" onclick="state.config.account.name=document.getElementById('acN').value.trim()||a.name;state.config.account.email=document.getElementById('acE').value.trim()||a.email;state.config.account.phone=document.getElementById('acP').value.trim()||a.phone;saveState();closeModal();renderAll()">Guardar</button></div>`);
+}
+function createSnapshot(label){
+  const files=state.fs.filter(n=>!n.dir).length;
+  state.snapshots.unshift({id:Date.now(),label,summary:`${state.notes.length} notas • ${files} archivos`,data:JSON.stringify({notes:state.notes,contacts:state.contacts,messages:state.messages,fs:state.fs,config:state.config})});
+  saveState(); toast("Snapshot guardado"); if(screen==="app:settings") renderAll();
+}
+function restoreSnapshot(id){
+  const s=state.snapshots.find(x=>x.id===id); if(!s) return;
+  try{const d=JSON.parse(s.data);state.notes=d.notes;state.contacts=d.contacts;state.messages=d.messages;state.fs=d.fs;state.config=d.config;saveState();toast("VM restaurada");startBoot();}catch{}
+}
+function devTap(){
+  state.config.devTaps=(state.config.devTaps||0)+1;
+  if(state.config.devTaps>=7&&!state.config.devMode){state.config.devMode=true;toast("Modo desarrollador activado");}
+  saveState(); renderAll();
+}
+function factoryReset(){
+  if(!confirm("¿Restablecer la máquina virtual de fábrica?")) return;
+  localStorage.removeItem(STORAGE_KEY); state=defaultState(); openApps=[]; toast("VM restablecida"); startBoot();
+}
+
+// Modals
+function showModal(html){const m=document.getElementById("appModal");m.innerHTML=`<div class="modal-box">${html}</div>`;m.classList.remove("hidden");}
+function closeModal(){document.getElementById("appModal").classList.add("hidden");}
+
+// System Ticker (Clock, Telemetry, Alarms)
+setInterval(()=>{
+  uptimeSec++;
+  tel.cpu=Math.max(4,Math.min(88,8+openApps.length*4+Math.floor(Math.random()*10)));
+  tel.ram=Math.max(2600,Math.min(11600,3200+openApps.length*320+Math.floor(Math.random()*140-70)));
+  tel.temp=Math.min(46,31+openApps.length*2+(tel.cpu>45?2:0));
+  if(uptimeSec%45===0){
+    state.config.battery=state.config.charging?Math.min(100,state.config.battery+1):Math.max(5,state.config.battery-1);
+    saveState();
+  }
+  const now=new Date(), h=now.getHours(), m=now.getMinutes(), k=`${now.getDate()}-${h}:${m}`;
+  if(k!==ringingKey){
+    const al=state.alarms.find(a=>a.on&&a.hour===h&&a.min===m);
+    if(al){
+      ringingKey=k; playTone(880,660,500);
+      const am=document.getElementById("alarmModal");
+      am.classList.remove("hidden");
+      am.innerHTML=`<div class="modal-box" style="text-align:center"><h2>⏰ ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}</h2><div>${esc(al.label)}</div><button class="btn cyan" onclick="document.getElementById('alarmModal').classList.add('hidden')">Detener alarma</button></div>`;
+    }
+  }
+  renderChrome();
+  if(screen==="lock"){const lt=document.querySelector(".lock-time");if(lt)lt.textContent=fmtTime();}
+  if(screen==="home"){const ht=document.querySelector(".home-time");if(ht)ht.textContent=fmtTime();}
+},1000);
+
+startBoot();
+</script>
+</body>
+</html>
